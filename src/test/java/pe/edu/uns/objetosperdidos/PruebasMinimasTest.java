@@ -339,6 +339,33 @@ class PruebasMinimasTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Sin reclamar hace más de")));
     }
 
+    @Test
+    @DisplayName("P15 Cada persona ve su perfil, cambia su nombre y su contraseña solo con la clave actual correcta")
+    void p15PerfilPropio(@Autowired pe.edu.uns.objetosperdidos.servicio.UsuarioServicio cuentas,
+                         @Autowired org.springframework.security.crypto.password.PasswordEncoder encoder) throws Exception {
+        cuentas.crearSiNoExiste("perfil15", "Ana Torres", "clave-inicial", pe.edu.uns.objetosperdidos.dominio.Rol.USUARIO);
+        var ana = user("perfil15").roles("USUARIO");
+        mvc.perform(get("/perfil").with(ana)).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Ana Torres")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Tus reportes de pérdida")));
+
+        mvc.perform(post("/perfil/datos").with(ana).with(csrf()).param("nombreCompleto", "Ana María Torres"))
+                .andExpect(redirectedUrl("/perfil"));
+        assertThat(usuarios.findByNombreUsuarioIgnoreCase("perfil15").orElseThrow().getNombreCompleto()).isEqualTo("Ana María Torres");
+
+        mvc.perform(post("/perfil/clave").with(ana).with(csrf())
+                        .param("actual", "equivocada").param("nueva", "nueva-clave-15").param("confirmacion", "nueva-clave-15"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("La contraseña actual no es correcta")));
+        mvc.perform(post("/perfil/clave").with(ana).with(csrf())
+                        .param("actual", "clave-inicial").param("nueva", "nueva-clave-15").param("confirmacion", "nueva-clave-15"))
+                .andExpect(redirectedUrl("/perfil"));
+        assertThat(encoder.matches("nueva-clave-15", usuarios.findByNombreUsuarioIgnoreCase("perfil15").orElseThrow().getClaveCifrada())).isTrue();
+
+        mvc.perform(get("/perfil").with(user("operador1").roles("OPERADOR")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Objetos que registraste")));
+    }
+
     private static NuevoObjetoForm form(String descripcion, Categoria categoria, String lugar) {
         return new NuevoObjetoForm(descripcion, categoria, LocalDate.now().minusDays(1), lugar);
     }

@@ -445,3 +445,41 @@ td code { margin-top: 4px; display: inline-block; }
 .cat-chico { width: 40px; height: 40px; border-radius: 12px; }
 a:hover .cat-icono img, li:hover .cat-icono img, tr:hover .cat-icono img { transform: rotate(-6deg) scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .cat-icono img { transition: none; } }
+
+/* ---------- Mi perfil ---------- */
+.barra-usuario-enlace { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 6px; margin: -6px; border-radius: 12px; text-decoration: none; transition: background .15s; }
+.barra-usuario-enlace:hover, .barra-usuario-enlace.activo { background: var(--tinta-2); }
+.barra-usuario-datos { min-width: 0; }
+.barra-usuario-datos b { white-space: nowrap; }
+.perfil-hero { position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+    margin: 4px 0 18px; padding: 28px; border-radius: 20px; color: #fff;
+    background: radial-gradient(520px 220px at 92% -30%, rgba(255, 46, 126, .35), transparent 70%), var(--tinta); }
+.perfil-hero::after { content: ""; position: absolute; inset: auto -40px -70px auto; width: 220px; height: 220px; border-radius: 50%;
+    border: 28px solid rgba(223, 241, 247, .05); pointer-events: none; }
+.perfil-identidad { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.perfil-avatar { display: grid; place-items: center; width: 84px; height: 84px; flex: none; border-radius: 24px; background: var(--rosa); color: #fff;
+    font: 700 32px/1 var(--titulo); letter-spacing: -.02em; box-shadow: 0 0 0 4px rgba(255, 255, 255, .08), 0 14px 30px -10px rgba(255, 46, 126, .6); transform: rotate(-4deg); }
+.perfil-hero h1 { color: #fff; font-size: clamp(24px, 3vw, 32px); }
+.perfil-usuario { margin: 2px 0 10px; color: #9fc0cc; font: 500 14px var(--cuerpo); }
+.perfil-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.perfil-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+    background: rgba(223, 241, 247, .1); color: #dff1f7; }
+.perfil-chip .icono { width: 14px; height: 14px; }
+.perfil-chip-rol { background: rgba(255, 46, 126, .18); color: #ffc2d9; }
+.perfil-cifras { display: flex; gap: 10px; margin: 0; position: relative; z-index: 1; }
+.perfil-cifras div { min-width: 104px; padding: 12px 16px; border-radius: 14px; background: rgba(223, 241, 247, .07); border: 1px solid rgba(223, 241, 247, .1); }
+.perfil-cifras dt { color: #9fc0cc; font-size: 12px; }
+.perfil-cifras dd { margin: 2px 0 0; font: 700 30px/1.1 var(--titulo); color: #fff; font-variant-numeric: tabular-nums; }
+.campos input:disabled { background: var(--hielo-2); color: var(--texto-3); cursor: not-allowed; }
+@media (max-width: 640px) {
+    .perfil-hero { padding: 22px; }
+    .perfil-avatar { width: 64px; height: 64px; font-size: 24px; border-radius: 18px; }
+    .perfil-cifras { width: 100%; }
+    .perfil-cifras div { flex: 1; min-width: 0; }
+}
+@media (max-width: 640px) {
+    .perfil-reportes li { flex-wrap: wrap; }
+    .perfil-reportes .lista-texto { flex: 1 1 calc(100% - 60px); min-width: 0; }
+    .perfil-reportes .etiqueta { margin-left: 52px; }
+    .perfil-reportes .fecha-cal { display: none; }
+}

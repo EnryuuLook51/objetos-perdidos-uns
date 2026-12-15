@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Mi perfil')}"></head>
+<body class="app">
+<aside th:replace="~{fragmentos :: barra('perfil')}"></aside>
+<main class="contenido">
+    <p class="miga">Cuenta / Mi perfil</p>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <section class="perfil-hero">
+        <div class="perfil-identidad">
+            <span class="perfil-avatar" th:text="${cuenta.iniciales}">AT</span>
+            <div>
+                <h1 th:text="${cuenta.nombreCompleto}">Nombre</h1>
+                <p class="perfil-usuario">@<span th:text="${cuenta.nombreUsuario}"></span></p>
+                <div class="perfil-chips">
+                    <span class="perfil-chip perfil-chip-rol" th:text="${cuenta.rol.name() == 'OPERADOR'} ? 'Personal de atención' : 'Comunidad universitaria'"></span>
+                    <span class="perfil-chip"><svg th:replace="~{fragmentos :: icono('fecha')}"></svg>
+                        <span th:text="'Miembro desde ' + ${#temporals.format(cuenta.creadoEn, 'MMMM yyyy')}"></span></span>
+                </div>
+            </div>
+        </div>
+        <dl class="perfil-cifras" th:if="${cuenta.rol.name() == 'OPERADOR'}">
+            <div><dt>Objetos registrados</dt><dd th:text="${objetosRegistrados}">0</dd></div>
+            <div><dt>Devoluciones</dt><dd th:text="${devolucionesRegistradas}">0</dd></div>
+        </dl>
+        <dl class="perfil-cifras" th:unless="${cuenta.rol.name() == 'OPERADOR'}">
+            <div><dt>Reportes</dt><dd th:text="${misReportes.size()}">0</dd></div>
+            <div><dt>Buscando</dt><dd th:text="${reportesBuscando}">0</dd></div>
+            <div><dt>Recuperados</dt><dd th:text="${reportesRecuperados}">0</dd></div>
+        </dl>
+    </section>
+
+    <section class="rejilla-panel">
+        <article class="panel">
+            <div class="panel-titulo"><h3>Datos de la cuenta</h3></div>
+            <form th:action="@{/perfil/datos}" th:object="${perfilForm}" method="post" class="campos">
+                <label>Nombre completo
+                    <input type="text" th:field="*{nombreCompleto}" maxlength="100" autocomplete="name" required>
+                    <small class="err" th:errors="*{nombreCompleto}"></small>
+                </label>
+                <label>Nombre de usuario
+                    <input type="text" th:value="${cuenta.nombreUsuario}" disabled>
+                    <small class="tenue">Es tu identificador para ingresar y no se puede cambiar.</small>
+                </label>
+                <div><button type="submit" class="boton">Guardar cambios</button></div>
+            </form>
+        </article>
+        <article class="panel" id="clave">
+            <div class="panel-titulo"><h3>Contraseña</h3><span class="tenue chico">Se guarda cifrada con BCrypt</span></div>
+            <form th:action="@{/perfil/clave}" th:object="${claveForm}" method="post" class="campos">
+                <label>Contraseña actual
+                    <input type="password" th:field="*{actual}" maxlength="72" autocomplete="current-password" required>
+                    <small class="err" th:errors="*{actual}"></small>
+                </label>
+                <div class="fila">
+                    <label>Nueva contraseña
+                        <input type="password" th:field="*{nueva}" maxlength="72" autocomplete="new-password" placeholder="Mínimo 8" required>
+                        <small class="err" th:errors="*{nueva}"></small>
+                    </label>
+                    <label>Repetir
+                        <input type="password" th:field="*{confirmacion}" maxlength="72" autocomplete="new-password" required>
+                        <small class="err" th:errors="*{confirmacion}"></small>
+                        <small class="err" th:errors="*{confirmacionValida}"></small>
+                    </label>
+                </div>
+                <div><button type="submit" class="boton boton-secundario">Cambiar contraseña</button></div>
+            </form>
+        </article>
+    </section>
+
+    <!-- Actividad del personal de atencion -->
+    <section class="rejilla-panel" th:if="${cuenta.rol.name() == 'OPERADOR'}">
+        <article class="panel">
+            <div class="panel-titulo"><h3>Objetos que registraste</h3><a th:href="@{/catalogo}">Ver catálogo</a></div>
+            <ul class="lista" th:if="${!ultimosObjetos.isEmpty()}">
+                <li th:each="o : ${ultimosObjetos}">
+                    <span class="cat-icono cat-chico" th:classappend="'cat-' + ${o.categoria}"><img th:src="@{${o.categoria.mini}}" alt="" width="64" height="64" loading="lazy"></span>
+                    <span class="lista-texto">
+                        <a th:href="@{/objetos/{c}(c=${o.codigo})}" th:text="${o.descripcion}"></a>
+                        <small th:text="${o.codigo} + ' · ' + ${o.lugarHallazgo}"></small>
+                    </span>
+                    <time class="fecha-cal" th:datetime="${o.fechaHallazgo}">
+                        <b th:text="${#temporals.format(o.fechaHallazgo, 'dd')}"></b>
+                        <span th:text="${#strings.replace(#temporals.format(o.fechaHallazgo, 'MMM'), '.', '')}"></span>
+                    </time>
+                </li>
+            </ul>
+            <p class="tenue" th:if="${ultimosObjetos.isEmpty()}">Todavía no registraste objetos.</p>
+        </article>
+        <article class="panel">
+            <div class="panel-titulo"><h3>Devoluciones que registraste</h3><a th:href="@{/atencion/historial}">Ver historial</a></div>
+            <ul class="lista" th:if="${!ultimasDevoluciones.isEmpty()}">
+                <li th:each="d : ${ultimasDevoluciones}" class="entrega">
+                    <span class="entrega-icono">
+                        <span class="cat-icono cat-chico" th:classappend="'cat-' + ${d.objeto.categoria}"><img th:src="@{${d.objeto.categoria.mini}}" alt="" width="64" height="64" loading="lazy"></span>
+                        <span class="entrega-check" aria-hidden="true"><svg th:replace="~{fragmentos :: icono('check')}"></svg></span>
+                    </span>
+                    <span class="lista-texto">
+                        <a th:href="@{/objetos/{c}(c=${d.objeto.codigo})}" th:text="${d.objeto.descripcion}"></a>
+                        <small class="entrega-meta"><span>Entregado a</span><code class="codigo-pill" th:text="${d.codigoReceptor}"></code></small>
+                    </span>
+                    <time class="fecha-cal" th:datetime="${d.fechaEntrega}">
+                        <b th:text="${#temporals.format(d.fechaEntrega, 'dd')}"></b>
+                        <span th:text="${#strings.replace(#temporals.format(d.fechaEntrega, 'MMM'), '.', '')}"></span>
+                    </time>
+                </li>
+            </ul>
+            <p class="tenue" th:if="${ultimasDevoluciones.isEmpty()}">Todavía no registraste devoluciones.</p>
+        </article>
+    </section>
+
+    <!-- Actividad de la comunidad universitaria -->
+    <article class="panel" th:unless="${cuenta.rol.name() == 'OPERADOR'}">
+        <div class="panel-titulo"><h3>Tus reportes de pérdida</h3><a th:href="@{/reportes/nuevo}">Reportar pérdida</a></div>
+        <ul class="lista perfil-reportes" th:if="${!misReportes.isEmpty()}">
+            <li th:each="r : ${misReportes}">
+                <span class="cat-icono cat-chico" th:classappend="'cat-' + ${r.categoria}"><img th:src="@{${r.categoria.mini}}" alt="" width="64" height="64" loading="lazy"></span>
+                <span class="lista-texto">
+                    <a th:href="@{/reportes/{c}(c=${r.codigo})}" th:text="${r.descripcion}"></a>
+                    <small th:text="${r.codigo} + ' · ' + ${r.lugarAproximado}"></small>
+                </span>
+                <span class="etiqueta" th:classappend="${r.estado.name() == 'ABIERTO'} ? 'etiqueta-aviso' : (${r.estado.name() == 'RESUELTO'} ? 'etiqueta-ok' : 'etiqueta-gris')"><i></i><span th:text="${r.estado.etiqueta}"></span></span>
+                <time class="fecha-cal" th:datetime="${r.fechaPerdida}">
+                    <b th:text="${#temporals.format(r.fechaPerdida, 'dd')}"></b>
+                    <span th:text="${#strings.replace(#temporals.format(r.fechaPerdida, 'MMM'), '.', '')}"></span>
+                </time>
+            </li>
+        </ul>
+        <div class="vacio" th:if="${misReportes.isEmpty()}">
+            <p class="tenue">Aún no reportaste ninguna pérdida. Si pierdes algo, repórtalo y te avisamos cuando aparezca algo parecido.</p>
+        </div>
+    </article>
+</main>
+</body>
+</html>

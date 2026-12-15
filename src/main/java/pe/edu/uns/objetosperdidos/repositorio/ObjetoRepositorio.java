@@ -35,6 +35,10 @@ public interface ObjetoRepositorio extends JpaRepository<ObjetoEncontrado, Long>
                                   @Param("lugar") String lugar,
                                   @Param("texto") String texto);
 
+    long countByRegistradoPor(String registradoPor);
+
+    List<ObjetoEncontrado> findTop6ByRegistradoPorOrderByRegistradoEnDesc(String registradoPor);
+
     long countByEstado(EstadoObjeto estado);
 
     List<ObjetoEncontrado> findTop5ByOrderByRegistradoEnDesc();

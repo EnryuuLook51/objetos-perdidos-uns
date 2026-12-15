@@ -50,6 +50,33 @@ public class UsuarioServicio implements UserDetailsService {
         }
     }
 
+    /** Cuenta de la persona que tiene la sesion abierta. */
+    @Transactional(readOnly = true)
+    public Usuario actual(String nombreUsuario) {
+        return usuarios.findByNombreUsuarioIgnoreCase(nombreUsuario)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
+    }
+
+    @Transactional
+    public void actualizarNombre(String nombreUsuario, String nombreCompleto) {
+        actualGestionado(nombreUsuario).cambiarNombre(nombreCompleto.trim());
+    }
+
+    /** Cambia la contraseña solo si la actual es correcta. */
+    @Transactional
+    public void cambiarClave(String nombreUsuario, String claveActual, String claveNueva) {
+        Usuario u = actualGestionado(nombreUsuario);
+        if (!encoder.matches(claveActual, u.getClaveCifrada())) {
+            throw new ClaveIncorrectaException();
+        }
+        u.cambiarClave(encoder.encode(claveNueva));
+    }
+
+    private Usuario actualGestionado(String nombreUsuario) {
+        return usuarios.findByNombreUsuarioIgnoreCase(nombreUsuario)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
+    }
+
     /** Crea una cuenta si aun no existe (usado para las cuentas ficticias del piloto). */
     @Transactional
     public void crearSiNoExiste(String nombreUsuario, String nombreCompleto, String clave, Rol rol) {

@@ -52,6 +52,7 @@ no confirmados, y el formato del código del receptor es ilustrativo.
 
 ## Funciones principales
 
+- **Mi perfil** (`/perfil`, desde la tarjeta de usuario): datos de la cuenta, cambio de contraseña y actividad propia.
 - **Panel** con indicadores (disponibles, devueltos, tasa y tiempo medio de devolución), gráficos por categoría y lugar.
 - **Catálogo** en tarjetas con búsqueda por texto, filtros por categoría y lugar, y orden. Marca los objetos nuevos y los que llevan más de 21 días sin reclamar (`app.custodia.dias-alerta`).
 - **Ficha del objeto** con línea de tiempo: hallazgo, registro y devolución.
@@ -80,6 +81,7 @@ mvn test
 | P12 | PruebasMinimasTest | Reporte de pérdida: coincidencias automáticas y privacidad del reporte |
 | P13 | PruebasMinimasTest | Exportación del historial a CSV (solo personal, fórmulas neutralizadas) |
 | P14 | PruebasMinimasTest | Orden del catálogo, marca de custodia larga y alerta en el panel |
+| P15 | PruebasMinimasTest | Perfil propio: cambiar nombre y contraseña solo con la clave actual correcta |
 
 ## Cómo se garantiza la devolución única
 

@@ -12,5 +12,9 @@ public interface DevolucionRepositorio extends JpaRepository<Devolucion, Long> {
 
     Optional<Devolucion> findByObjetoCodigo(String codigo);
 
+    long countByOperador(String operador);
+
+    List<Devolucion> findTop6ByOperadorOrderByRegistradoEnDesc(String operador);
+
     long countByObjetoCodigo(String codigo);
 }

@@ -90,12 +90,14 @@
         <a th:href="@{/atencion/objetos/nuevo}">Registrar objeto →</a>
     </div>
     <div class="barra-usuario" sec:authorize="isAuthenticated()">
-        <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name, 0, 1))}">U</span>
+        <a class="barra-usuario-enlace" th:href="@{/perfil}" th:classappend="${activo == 'perfil'} ? 'activo'" title="Mi perfil">
+        <span class="avatar" th:text="${cuentaActual != null} ? ${cuentaActual.iniciales} : ${#strings.toUpperCase(#strings.substring(#authentication.name, 0, 1))}">U</span>
         <span class="barra-usuario-datos">
-            <b sec:authentication="name">usuario</b>
+            <b th:text="${cuentaActual != null} ? ${cuentaActual.nombreCompleto} : ${#authentication.name}">usuario</b>
             <small sec:authorize="hasRole('OPERADOR')">Personal de atención</small>
             <small sec:authorize="!hasRole('OPERADOR')">Comunidad universitaria</small>
         </span>
+        </a>
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="boton-icono" title="Cerrar sesión" aria-label="Cerrar sesión">
                 <svg th:replace="~{fragmentos :: icono('salir')}"></svg></button>

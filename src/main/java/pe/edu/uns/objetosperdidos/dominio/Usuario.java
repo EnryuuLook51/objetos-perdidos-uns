@@ -41,6 +41,26 @@ public class Usuario {
         this.creadoEn = LocalDateTime.now();
     }
 
+    public void cambiarNombre(String nombreCompleto) {
+        this.nombreCompleto = nombreCompleto;
+    }
+
+    public void cambiarClave(String claveCifrada) {
+        this.claveCifrada = claveCifrada;
+    }
+
+    /** Iniciales para el avatar: "Lucía Vásquez" -> "LV", "Operador de atención 1" -> "OA". */
+    public String getIniciales() {
+        StringBuilder ini = new StringBuilder();
+        for (String parte : nombreCompleto.trim().split("\\s+")) {
+            boolean conector = parte.length() <= 3 && parte.equals(parte.toLowerCase());
+            if (!conector && Character.isLetter(parte.charAt(0)) && ini.length() < 2) {
+                ini.append(parte.charAt(0));
+            }
+        }
+        return ini.isEmpty() ? nombreUsuario.substring(0, 1).toUpperCase() : ini.toString().toUpperCase();
+    }
+
     public Long getId() { return id; }
     public String getNombreUsuario() { return nombreUsuario; }
     public String getNombreCompleto() { return nombreCompleto; }
