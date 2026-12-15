@@ -6,14 +6,13 @@
 <main class="contenido">
     <header class="encabezado">
         <div>
-            <p class="miga">General / Panel</p>
-            <h1>Hola, <span sec:authentication="name">usuario</span></h1>
-            <p class="sub">Resumen de los objetos encontrados en el campus.</p>
+            <p class="miga">Hola, <span sec:authentication="name">usuario</span> · resumen de la oficina de objetos perdidos</p>
+            <h1 class="hallazgo"><em th:text="${e.devueltos} + ' de ' + ${e.total}">0 de 0</em> objetos encontrados ya volvieron a su dueño</h1>
         </div>
         <div class="encabezado-acciones">
             <a class="boton boton-secundario" th:href="@{/catalogo}"><svg th:replace="~{fragmentos :: icono('buscar')}"></svg> Buscar objetos</a>
-            <a sec:authorize="!hasRole('OPERADOR')" class="boton" th:href="@{/reportes/nuevo}"><svg th:replace="~{fragmentos :: icono('bandera')}"></svg> Reportar pérdida</a>
-            <a sec:authorize="hasRole('OPERADOR')" class="boton" th:href="@{/atencion/objetos/nuevo}"><svg th:replace="~{fragmentos :: icono('nuevo')}"></svg> Registrar objeto</a>
+            <a sec:authorize="hasRole('OPERADOR')" class="boton boton-acento" th:href="@{/atencion/objetos/nuevo}"><svg th:replace="~{fragmentos :: icono('nuevo')}"></svg> Registrar objeto</a>
+            <a sec:authorize="!hasRole('OPERADOR')" class="boton boton-acento" th:href="@{/reportes/nuevo}"><svg th:replace="~{fragmentos :: icono('bandera')}"></svg> Reportar pérdida</a>
         </div>
     </header>
     <div th:replace="~{fragmentos :: mensajes}"></div>
@@ -24,59 +23,114 @@
         <svg th:replace="~{fragmentos :: icono('flecha')}"></svg>
     </a>
 
-    <section class="kpis">
-        <article class="kpi">
-            <span class="kpi-icono cat-ELECTRONICO"><svg th:replace="~{fragmentos :: icono('caja')}"></svg></span>
-            <p>Disponibles</p>
-            <b th:text="${e.disponibles}">0</b>
-            <small><span class="positivo" th:text="'+' + ${e.hallados7Dias}">+0</span> hallados en los últimos 7 días</small>
-        </article>
-        <article class="kpi">
-            <span class="kpi-icono cat-UTIL_ESCOLAR"><svg th:replace="~{fragmentos :: icono('devuelto')}"></svg></span>
-            <p>Devueltos a su dueño</p>
-            <b th:text="${e.devueltos}">0</b>
-            <small th:text="'de ' + ${e.total} + ' objetos registrados'">de 0</small>
-        </article>
-        <article class="kpi">
-            <span class="kpi-icono cat-LLAVES"><svg th:replace="~{fragmentos :: icono('porcentaje')}"></svg></span>
-            <p>Tasa de devolución</p>
-            <b th:text="${e.tasaDevolucion} + '%'">0%</b>
-            <div class="progreso"><i th:style="'width:' + ${e.tasaDevolucion} + '%'"></i></div>
-        </article>
-        <article class="kpi">
-            <span class="kpi-icono cat-DOCUMENTO"><svg th:replace="~{fragmentos :: icono('reloj')}"></svg></span>
-            <p>Tiempo medio hasta la devolución</p>
-            <b th:text="${e.diasPromedioDevolucion != null} ? ${#numbers.formatDecimal(e.diasPromedioDevolucion, 1, 'POINT', 1, 'COMMA')} + ' días' : '—'">—</b>
-            <small>desde el hallazgo hasta la entrega</small>
+    <!-- Cifras clave + tendencia semanal -->
+    <section class="hero-panel">
+        <div class="cifras">
+            <article class="cifra cifra-principal">
+                <p>Tasa de devolución</p>
+                <b th:text="${e.tasaDevolucion} + '%'">0%</b>
+                <div class="meter" role="meter" aria-label="Tasa de devolución" aria-valuemin="0" aria-valuemax="100" th:attr="aria-valuenow=${e.tasaDevolucion}">
+                    <i th:style="'width:' + ${e.tasaDevolucion} + '%'"></i></div>
+                <small th:text="${e.devueltos} + ' devueltos de ' + ${e.total} + ' registrados'"></small>
+            </article>
+            <article class="cifra">
+                <p>Disponibles</p>
+                <b th:text="${e.disponibles}">0</b>
+                <small><span class="delta" th:text="'+' + ${e.hallados7Dias}">+0</span> esta semana</small>
+            </article>
+            <article class="cifra">
+                <p>Tiempo hasta la devolución</p>
+                <b><span th:text="${e.diasPromedioDevolucion != null} ? ${#numbers.formatDecimal(e.diasPromedioDevolucion, 1, 'POINT', 1, 'COMMA')} : '—'">—</span><span class="unidad"> días</span></b>
+                <small>promedio desde el hallazgo</small>
+            </article>
+            <article class="cifra">
+                <p>Sin reclamar</p>
+                <b th:text="${e.sinReclamar}">0</b>
+                <small th:text="'más de ' + ${diasAlerta} + ' días en custodia'"></small>
+            </article>
+        </div>
+        <article class="panel grafico-panel">
+            <div class="panel-titulo">
+                <div><h3>Hallados y devueltos por semana</h3><p class="sub chico">Últimas 8 semanas · pasa el cursor para ver cada semana</p></div>
+                <ul class="leyenda">
+                    <li><i class="clave-linea s1"></i>Hallados</li>
+                    <li><i class="clave-linea s2"></i>Devueltos</li>
+                </ul>
+            </div>
+            <div class="grafico" id="grafico-semanas" tabindex="0" aria-label="Gráfico de líneas de objetos hallados y devueltos por semana. Usa las flechas para recorrer las semanas.">
+                <svg role="img" aria-hidden="true"></svg>
+                <div class="tooltip" hidden></div>
+            </div>
+            <script type="application/json" id="datos-semanas" th:utext="${semanasJson}">[]</script>
+            <details class="tabla-datos">
+                <summary>Ver datos en tabla</summary>
+                <div class="tabla-envoltura"><table>
+                    <thead><tr><th>Semana del</th><th>Hallados</th><th>Devueltos</th></tr></thead>
+                    <tbody><tr th:each="s : ${e.semanas}"><td th:text="${#temporals.format(s.inicio, 'dd MMM yyyy')}"></td><td th:text="${s.hallados}"></td><td th:text="${s.devueltos}"></td></tr></tbody>
+                </table></div>
+            </details>
         </article>
     </section>
 
+    <!-- Estado del inventario + mapa de calor -->
     <section class="rejilla-panel">
         <article class="panel">
-            <div class="panel-titulo"><h3>Objetos por categoría</h3><a th:href="@{/catalogo}">Ver catálogo</a></div>
-            <ul class="barras" th:if="${!e.porCategoria.isEmpty()}">
+            <div class="panel-titulo"><h3>¿Dónde está cada objeto?</h3><span class="tenue chico" th:text="${e.total} + ' objetos registrados'"></span></div>
+            <div class="segmentos" th:if="${e.total > 0}">
+                <div th:with="p=${e.porcentajeDe(e.disponibles - e.sinReclamar)}" th:if="${e.disponibles - e.sinReclamar > 0}" class="segmento s1" th:style="'flex-grow:' + ${e.disponibles - e.sinReclamar}" tabindex="0"
+                     th:attr="data-tip=${e.disponibles - e.sinReclamar} + ' disponibles en custodia normal · ' + ${p} + '%'"><span th:if="${p >= 12}" th:text="${p} + '%'"></span></div>
+                <div th:with="p=${e.porcentajeDe(e.sinReclamar)}" th:if="${e.sinReclamar > 0}" class="segmento s2" th:style="'flex-grow:' + ${e.sinReclamar}" tabindex="0"
+                     th:attr="data-tip=${e.sinReclamar} + ' sin reclamar hace más de ' + ${diasAlerta} + ' días · ' + ${p} + '%'"><span th:if="${p >= 12}" th:text="${p} + '%'"></span></div>
+                <div th:with="p=${e.porcentajeDe(e.devueltos)}" th:if="${e.devueltos > 0}" class="segmento s3" th:style="'flex-grow:' + ${e.devueltos}" tabindex="0"
+                     th:attr="data-tip=${e.devueltos} + ' devueltos a su dueño · ' + ${p} + '%'"><span th:if="${p >= 12}" th:text="${p} + '%'"></span></div>
+            </div>
+            <ul class="leyenda leyenda-filas">
+                <li><i class="clave s1"></i><span>Disponibles</span><b th:text="${e.disponibles - e.sinReclamar}"></b></li>
+                <li><i class="clave s2"></i><span>Sin reclamar (+<span th:text="${diasAlerta}"></span> días)</span><b th:text="${e.sinReclamar}"></b></li>
+                <li><i class="clave s3"></i><span>Devueltos</span><b th:text="${e.devueltos}"></b></li>
+            </ul>
+        </article>
+        <article class="panel">
+            <div class="panel-titulo"><h3>¿Qué días aparecen más objetos?</h3><span class="tenue chico">Hallazgos por día · 6 semanas</span></div>
+            <div class="calor">
+                <div class="calor-dias"><span>Lun</span><span></span><span>Mié</span><span></span><span>Vie</span><span></span><span>Dom</span></div>
+                <div class="calor-semanas">
+                    <div class="calor-columna" th:each="sem : ${e.calendario}">
+                        <span th:each="d : ${sem}" class="celda" th:classappend="'n' + ${d.nivel} + (${d.futuro} ? ' futuro' : '')" tabindex="0"
+                              th:attr="data-tip=${d.futuro} ? 'Aún no llega' : (${d.cantidad} == 1 ? '1 objeto' : ${d.cantidad} + ' objetos') + ' · ' + ${#temporals.format(d.fecha, 'EEEE d MMM')}"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="calor-escala"><span>Menos</span><i class="celda n0"></i><i class="celda n1"></i><i class="celda n2"></i><i class="celda n3"></i><i class="celda n4"></i><span>Más</span>
+                <span class="tenue" th:text="'· máx. ' + ${e.maximoDia} + ' por día'"></span></div>
+        </article>
+    </section>
+
+    <!-- Categorias y lugares -->
+    <section class="rejilla-panel">
+        <article class="panel">
+            <div class="panel-titulo"><h3>Qué se pierde más</h3><a th:href="@{/catalogo}">Ver catálogo</a></div>
+            <ul class="barras-h" th:if="${!e.porCategoria.isEmpty()}">
                 <li th:each="c : ${e.porCategoria}">
-                    <a th:href="@{/catalogo(categoria=${c.valor})}">
+                    <a th:href="@{/catalogo(categoria=${c.valor})}" th:attr="data-tip=${c.cantidad} + ' objetos · ' + ${c.valor.etiqueta}">
                         <span class="cat-icono cat-chico" th:classappend="'cat-' + ${c.valor}"><svg th:replace="~{fragmentos :: icono(${c.valor.name()})}"></svg></span>
                         <span class="barra-nombre" th:text="${c.valor.etiqueta}"></span>
-                        <span class="barra-pista"><i th:classappend="'fondo-' + ${c.valor}" th:style="'width:' + ${c.porcentaje} + '%'"></i></span>
-                        <b th:text="${c.cantidad}"></b>
+                        <span class="pista"><i th:style="'width:' + ${c.porcentaje} + '%'"></i><b th:text="${c.cantidad}"></b></span>
                     </a>
                 </li>
             </ul>
             <p class="tenue" th:if="${e.porCategoria.isEmpty()}">Sin datos todavía.</p>
         </article>
         <article class="panel">
-            <div class="panel-titulo"><h3>Lugares con más hallazgos</h3></div>
-            <ol class="ranking" th:if="${!e.porLugar.isEmpty()}">
-                <li th:each="l, i : ${e.porLugar}">
-                    <span class="ranking-num" th:text="${i.count}">1</span>
-                    <a th:href="@{/catalogo(lugar=${l.valor})}" th:text="${l.valor}"></a>
-                    <span class="barra-pista chica"><i th:style="'width:' + ${l.porcentaje} + '%'"></i></span>
-                    <b th:text="${l.cantidad}"></b>
+            <div class="panel-titulo"><h3>Devolución por lugar del hallazgo</h3><span class="tenue chico">% de objetos ya devueltos</span></div>
+            <ul class="medidores" th:if="${!e.tasaPorLugar.isEmpty()}">
+                <li th:each="l : ${e.tasaPorLugar}" tabindex="0" th:attr="data-tip=${l.devueltos} + ' de ' + ${l.total} + ' devueltos · ' + ${l.lugar}">
+                    <a th:href="@{/catalogo(lugar=${l.lugar})}" th:text="${l.lugar}"></a>
+                    <span class="pista pista-medidor"><i th:style="'width:' + ${l.tasa} + '%'"></i></span>
+                    <b th:text="${l.tasa} + '%'"></b>
                 </li>
-            </ol>
-            <p class="tenue" th:if="${e.porLugar.isEmpty()}">Sin datos todavía.</p>
+            </ul>
+            <p class="tenue" th:if="${e.tasaPorLugar.isEmpty()}">Sin datos todavía.</p>
         </article>
     </section>
 
@@ -131,11 +185,12 @@
                 <li><b>Acércate</b> a la oficina de atención con tu carné universitario.</li>
             </ol>
             <div class="encabezado-acciones">
-                <a class="boton" th:href="@{/reportes/nuevo}"><svg th:replace="~{fragmentos :: icono('bandera')}"></svg> Reportar pérdida</a>
+                <a class="boton boton-acento" th:href="@{/reportes/nuevo}"><svg th:replace="~{fragmentos :: icono('bandera')}"></svg> Reportar pérdida</a>
                 <a class="boton boton-secundario" th:href="@{/catalogo}">Ir al catálogo</a>
             </div>
         </article>
     </section>
 </main>
+<script th:src="@{/js/panel.js}"></script>
 </body>
 </html>

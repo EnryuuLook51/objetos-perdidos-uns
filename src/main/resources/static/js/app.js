@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (boton) setTimeout(() => { boton.disabled = true; boton.classList.add('cargando'); }, 0);
         }));
     // Atajo: tecla "/" enfoca el buscador del catalogo.
-    const buscador = document.querySelector('input[name="q"]');
+    const buscador = document.querySelector('.contenido input[name="q"]') || document.getElementById('buscar-global');
     document.addEventListener('keydown', e => {
         if (e.key === '/' && buscador && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); buscador.focus(); }
     });

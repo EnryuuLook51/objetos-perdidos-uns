@@ -5,7 +5,7 @@
 <section th:replace="~{fragmentos :: panel-marca}"></section>
 <main class="auth-contenido">
     <div class="auth-caja">
-        <h1>Bienvenido de nuevo</h1>
+        <h1>Ingresar</h1>
         <p class="sub">Inicia sesión para consultar los objetos encontrados.</p>
         <div th:replace="~{fragmentos :: mensajes}"></div>
         <div class="aviso error" th:if="${param.error}"><svg th:replace="~{fragmentos :: icono('alerta')}"></svg><span>Usuario o contraseña incorrectos.</span></div>
@@ -13,7 +13,7 @@
         <form th:action="@{/login}" method="post" class="campos">
             <label>Usuario <input type="text" name="username" autocomplete="username" placeholder="tu.usuario" required autofocus></label>
             <label>Contraseña <input type="password" name="password" autocomplete="current-password" placeholder="••••••••" required></label>
-            <button type="submit" class="boton boton-bloque">Ingresar</button>
+            <button type="submit" class="boton boton-acento boton-bloque">Ingresar</button>
         </form>
         <p class="auth-pie">¿No tienes cuenta? <a th:href="@{/registro}">Crear cuenta</a></p>
 

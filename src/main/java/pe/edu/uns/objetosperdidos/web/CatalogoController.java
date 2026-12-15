@@ -4,7 +4,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import pe.edu.uns.objetosperdidos.dominio.ObjetoEncontrado;
 
+import pe.edu.uns.objetosperdidos.servicio.Estadisticas;
+
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.Comparator;
 import java.util.List;
 import org.springframework.ui.Model;
@@ -41,7 +45,9 @@ public class CatalogoController {
 
     @GetMapping("/panel")
     public String panel(Model model) {
-        model.addAttribute("e", panel.calcular());
+        Estadisticas e = panel.calcular();
+        model.addAttribute("e", e);
+        model.addAttribute("semanasJson", semanasJson(e));
         model.addAttribute("diasAlerta", diasAlerta);
         model.addAttribute("enCustodiaLarga", servicio.catalogo(null, null).stream()
                 .filter(o -> o.getDiasEnCustodia() >= diasAlerta)
@@ -50,6 +56,18 @@ public class CatalogoController {
         model.addAttribute("misReportes", mios);
         model.addAttribute("coincidenciasMias", reportes.conteoCoincidencias(mios).values().stream().mapToInt(Integer::intValue).sum());
         return "panel";
+    }
+
+    /** Serie semanal para el grafico de lineas (se lee con JSON.parse en panel.js). */
+    private static String semanasJson(Estadisticas e) {
+        DateTimeFormatter f = DateTimeFormatter.ofPattern("d MMM", new Locale("es", "PE"));
+        StringBuilder sb = new StringBuilder("[");
+        for (Estadisticas.Semana s : e.semanas()) {
+            if (sb.length() > 1) sb.append(',');
+            sb.append(String.format("{\"semana\":\"%s\",\"hallados\":%d,\"devueltos\":%d}",
+                    s.inicio().format(f).replace(".", ""), s.hallados(), s.devueltos()));
+        }
+        return sb.append(']').toString();
     }
 
     @GetMapping("/objetos/{codigo}")
