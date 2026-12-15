@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pe.edu.uns.objetosperdidos.servicio.ObjetoNoEncontradoException;
 import pe.edu.uns.objetosperdidos.servicio.PanelServicio;
+import pe.edu.uns.objetosperdidos.servicio.ReporteServicio;
 import pe.edu.uns.objetosperdidos.dominio.Categoria;
 import pe.edu.uns.objetosperdidos.servicio.ObjetoServicio;
 
@@ -16,10 +17,12 @@ public class CatalogoController {
 
     private final ObjetoServicio servicio;
     private final PanelServicio panel;
+    private final ReporteServicio reportes;
 
-    public CatalogoController(ObjetoServicio servicio, PanelServicio panel) {
+    public CatalogoController(ObjetoServicio servicio, PanelServicio panel, ReporteServicio reportes) {
         this.servicio = servicio;
         this.panel = panel;
+        this.reportes = reportes;
     }
 
     @GetMapping("/")
@@ -30,6 +33,9 @@ public class CatalogoController {
     @GetMapping("/panel")
     public String panel(Model model) {
         model.addAttribute("e", panel.calcular());
+        var mios = reportes.misReportes().stream().filter(r -> r.estaAbierto()).toList();
+        model.addAttribute("misReportes", mios);
+        model.addAttribute("coincidenciasMias", reportes.conteoCoincidencias(mios).values().stream().mapToInt(Integer::intValue).sum());
         return "panel";
     }
 

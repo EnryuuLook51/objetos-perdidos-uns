@@ -12,10 +12,17 @@
         </div>
         <div class="encabezado-acciones">
             <a class="boton boton-secundario" th:href="@{/catalogo}"><svg th:replace="~{fragmentos :: icono('buscar')}"></svg> Buscar objetos</a>
+            <a sec:authorize="!hasRole('OPERADOR')" class="boton" th:href="@{/reportes/nuevo}"><svg th:replace="~{fragmentos :: icono('bandera')}"></svg> Reportar pérdida</a>
             <a sec:authorize="hasRole('OPERADOR')" class="boton" th:href="@{/atencion/objetos/nuevo}"><svg th:replace="~{fragmentos :: icono('nuevo')}"></svg> Registrar objeto</a>
         </div>
     </header>
     <div th:replace="~{fragmentos :: mensajes}"></div>
+    <a class="banner" th:if="${coincidenciasMias > 0}" th:href="@{/reportes}">
+        <span class="banner-icono"><svg th:replace="~{fragmentos :: icono('chispa')}"></svg></span>
+        <span><b th:text="${coincidenciasMias == 1} ? 'Hay 1 objeto que podría ser tuyo' : 'Hay ' + ${coincidenciasMias} + ' objetos que podrían ser tuyos'"></b>
+            <small>Coinciden con tus reportes de pérdida. Revísalos y acércate a la oficina de atención.</small></span>
+        <svg th:replace="~{fragmentos :: icono('flecha')}"></svg>
+    </a>
 
     <section class="kpis">
         <article class="kpi">
@@ -105,11 +112,14 @@
         <article class="panel panel-info" sec:authorize="!hasRole('OPERADOR')">
             <div class="panel-titulo"><h3>¿Perdiste algo?</h3></div>
             <ol class="pasos">
-                <li><b>Busca</b> tu objeto en el catálogo por descripción, categoría o lugar.</li>
-                <li><b>Anota</b> su código (por ejemplo OBJ-2026-0001).</li>
+                <li><b>Reporta</b> tu pérdida: te avisamos aquí cuando se registre un objeto parecido.</li>
+                <li><b>Busca</b> en el catálogo por descripción, categoría o lugar y anota el código.</li>
                 <li><b>Acércate</b> a la oficina de atención con tu carné universitario.</li>
             </ol>
-            <a class="boton" th:href="@{/catalogo}">Ir al catálogo</a>
+            <div class="encabezado-acciones">
+                <a class="boton" th:href="@{/reportes/nuevo}"><svg th:replace="~{fragmentos :: icono('bandera')}"></svg> Reportar pérdida</a>
+                <a class="boton boton-secundario" th:href="@{/catalogo}">Ir al catálogo</a>
+            </div>
         </article>
     </section>
 </main>

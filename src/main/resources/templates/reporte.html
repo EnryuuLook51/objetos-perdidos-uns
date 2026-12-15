@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Reporte ' + ${reporte.codigo})}"></head>
+<body class="app">
+<aside th:replace="~{fragmentos :: barra('reportes')}"></aside>
+<main class="contenido">
+    <header class="encabezado">
+        <div>
+            <p class="miga"><a sec:authorize="hasRole('OPERADOR')" th:href="@{/atencion/reportes}">Reportes de pérdida</a><a sec:authorize="!hasRole('OPERADOR')" th:href="@{/reportes}">Mis reportes</a> / <span th:text="${reporte.codigo}"></span></p>
+            <h1 th:text="${reporte.descripcion}">Reporte</h1>
+            <p class="sub"><span class="etiqueta" th:classappend="${reporte.estado.name() == 'ABIERTO'} ? 'etiqueta-aviso' : (${reporte.estado.name() == 'RESUELTO'} ? 'etiqueta-ok' : 'etiqueta-gris')"><i></i><span th:text="${reporte.estado.etiqueta}"></span></span></p>
+        </div>
+        <div class="encabezado-acciones" th:if="${reporte.estaAbierto()}">
+            <form th:action="@{/reportes/{c}/estado(c=${reporte.codigo})}" method="post" sec:authorize="hasRole('OPERADOR')">
+                <input type="hidden" name="estado" value="RESUELTO">
+                <button class="boton" type="submit"><svg th:replace="~{fragmentos :: icono('check')}"></svg> Marcar como recuperado</button>
+            </form>
+            <form th:action="@{/reportes/{c}/estado(c=${reporte.codigo})}" method="post">
+                <input type="hidden" name="estado" value="CERRADO">
+                <button class="boton boton-secundario" type="submit"><svg th:replace="~{fragmentos :: icono('cerrar')}"></svg> Cerrar reporte</button>
+            </form>
+        </div>
+    </header>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <div class="rejilla-ficha">
+        <div class="columna">
+            <article class="panel">
+                <div class="panel-titulo"><h3>Posibles coincidencias</h3>
+                    <span class="tenue chico">Misma categoría, halladas desde la fecha de pérdida</span></div>
+                <ul class="lista" th:if="${!coincidencias.isEmpty()}">
+                    <li th:each="c : ${coincidencias}">
+                        <span class="cat-icono cat-chico" th:classappend="'cat-' + ${c.objeto.categoria}"><svg th:replace="~{fragmentos :: icono(${c.objeto.categoria.name()})}"></svg></span>
+                        <span class="lista-texto">
+                            <a th:href="@{/objetos/{o}(o=${c.objeto.codigo})}" th:text="${c.objeto.descripcion}"></a>
+                            <small th:text="${c.objeto.codigo} + ' · ' + ${c.objeto.lugarHallazgo} + ' · ' + ${#temporals.format(c.objeto.fechaHallazgo, 'dd MMM')}"></small>
+                        </span>
+                        <span class="medidor" th:classappend="'nivel-' + ${c.nivel}">
+                            <span class="medidor-pista"><i th:style="'width:' + ${c.puntaje} + '%'"></i></span>
+                            <small th:text="${c.nivel} + ' · ' + ${c.puntaje} + '%'"></small>
+                        </span>
+                    </li>
+                </ul>
+                <div class="vacio vacio-chico" th:if="${coincidencias.isEmpty()}">
+                    <svg th:replace="~{fragmentos :: icono('buscar')}"></svg>
+                    <p th:text="${reporte.estaAbierto()} ? 'Todavía no hay objetos parecidos. Esta lista se actualiza sola cuando el personal registra objetos nuevos.' : 'El reporte ya no está activo.'"></p>
+                </div>
+            </article>
+        </div>
+        <article class="panel">
+            <div class="panel-titulo"><h3>Detalle del reporte</h3></div>
+            <dl class="datos datos-columna">
+                <div><dt>Código</dt><dd><code th:text="${reporte.codigo}"></code></dd></div>
+                <div><dt>Categoría</dt><dd th:text="${reporte.categoria.etiqueta}"></dd></div>
+                <div><dt>Perdido el</dt><dd th:text="${#temporals.format(reporte.fechaPerdida, 'dd MMMM yyyy')}"></dd></div>
+                <div><dt>Lugar aproximado</dt><dd th:text="${reporte.lugarAproximado}"></dd></div>
+                <div sec:authorize="hasRole('OPERADOR')"><dt>Reportado por</dt><dd th:text="${reporte.usuario}"></dd></div>
+                <div th:if="${reporte.contacto != null}"><dt>Contacto</dt><dd th:text="${reporte.contacto}"></dd></div>
+                <div><dt>Creado</dt><dd th:text="${#temporals.format(reporte.creadoEn, 'dd MMM yyyy, HH:mm')}"></dd></div>
+            </dl>
+        </article>
+    </div>
+</main>
+</body>
+</html>

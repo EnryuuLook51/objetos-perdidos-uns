@@ -27,6 +27,9 @@
     <g th:case="'reloj'"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
     <g th:case="'usuario'"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></g>
     <g th:case="'info'"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></g>
+    <g th:case="'bandera'"><path d="M4 22V4M4 4h12l-2 4 2 4H4"/></g>
+    <g th:case="'chispa'"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></g>
+    <g th:case="'cerrar'"><path d="M18 6 6 18M6 6l12 12"/></g>
     <g th:case="'catalogo'"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g>
     <g th:case="'nuevo'"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></g>
     <g th:case="'historial'"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></g>
@@ -55,12 +58,17 @@
             <svg th:replace="~{fragmentos :: icono('panel')}"></svg> Panel</a>
         <a th:href="@{/catalogo}" th:classappend="${activo == 'catalogo'} ? 'activo'">
             <svg th:replace="~{fragmentos :: icono('catalogo')}"></svg> Catálogo</a>
+        <a sec:authorize="!hasRole('OPERADOR')" th:href="@{/reportes}" th:classappend="${activo == 'reportes'} ? 'activo'">
+            <svg th:replace="~{fragmentos :: icono('bandera')}"></svg> Mis reportes</a>
         <th:block sec:authorize="hasRole('OPERADOR')">
             <p class="barra-seccion">Atención</p>
             <a th:href="@{/atencion/objetos/nuevo}" th:classappend="${activo == 'nuevo'} ? 'activo'">
                 <svg th:replace="~{fragmentos :: icono('nuevo')}"></svg> Registrar objeto</a>
             <a th:href="@{/atencion/historial}" th:classappend="${activo == 'historial'} ? 'activo'">
                 <svg th:replace="~{fragmentos :: icono('historial')}"></svg> Historial</a>
+            <a th:href="@{/atencion/reportes}" th:classappend="${activo == 'reportes'} ? 'activo'">
+                <svg th:replace="~{fragmentos :: icono('bandera')}"></svg> Reportes de pérdida
+                <span class="insignia" th:if="${reportesAbiertos != null and reportesAbiertos > 0}" th:text="${reportesAbiertos}">0</span></a>
         </th:block>
     </nav>
     <div class="barra-usuario" sec:authorize="isAuthenticated()">

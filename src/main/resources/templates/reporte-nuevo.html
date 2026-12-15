@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Reportar pérdida')}"></head>
+<body class="app">
+<aside th:replace="~{fragmentos :: barra('reportes')}"></aside>
+<main class="contenido">
+    <header class="encabezado">
+        <div>
+            <p class="miga"><a th:href="@{/reportes}">Mis reportes</a> / Nuevo</p>
+            <h1>Reportar un objeto perdido</h1>
+            <p class="sub">Cuanto más detalle des, mejor funcionan las coincidencias automáticas.</p>
+        </div>
+    </header>
+    <form th:action="@{/reportes}" th:object="${form}" method="post" class="panel campos panel-angosto">
+        <label>¿Qué perdiste?
+            <input type="text" th:field="*{descripcion}" maxlength="150" placeholder="Ej. Mochila negra Totto con un cuaderno de cálculo">
+            <small class="err" th:errors="*{descripcion}"></small>
+        </label>
+        <div class="fila">
+            <label>Categoría
+                <select th:field="*{categoria}">
+                    <option value="">Selecciona</option>
+                    <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.etiqueta}"></option>
+                </select>
+                <small class="err" th:errors="*{categoria}"></small>
+            </label>
+            <label>¿Cuándo lo perdiste?
+                <input type="date" th:field="*{fechaPerdida}">
+                <small class="err" th:errors="*{fechaPerdida}"></small>
+            </label>
+        </div>
+        <label>¿Dónde crees que lo perdiste?
+            <input type="text" th:field="*{lugarAproximado}" maxlength="100" placeholder="Ej. Biblioteca central">
+            <small class="err" th:errors="*{lugarAproximado}"></small>
+        </label>
+        <label>Contacto <span class="tenue">(opcional)</span>
+            <input type="text" th:field="*{contacto}" maxlength="100" placeholder="Correo o celular para que el personal te ubique">
+            <small class="err" th:errors="*{contacto}"></small>
+        </label>
+        <div class="acciones">
+            <a class="boton boton-secundario" th:href="@{/reportes}">Cancelar</a>
+            <button type="submit" class="boton">Crear reporte</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

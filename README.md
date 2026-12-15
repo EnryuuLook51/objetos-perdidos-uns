@@ -58,6 +58,7 @@ mvn test
 | P9 | PruebasMinimasTest | Registro de cuenta: perfil comunidad, contraseña cifrada, sin duplicados, ingreso correcto |
 | P10 | PruebasMinimasTest | Búsqueda en el catálogo por texto de la descripción o por código |
 | P11 | PruebasMinimasTest | Indicadores del panel y ficha del objeto con su actividad |
+| P12 | PruebasMinimasTest | Reporte de pérdida: coincidencias automáticas y privacidad del reporte |
 
 ## Cómo se garantiza la devolución única
 

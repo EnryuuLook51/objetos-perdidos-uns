@@ -12,6 +12,8 @@ import pe.edu.uns.objetosperdidos.repositorio.ObjetoRepositorio;
 import pe.edu.uns.objetosperdidos.servicio.DevolucionForm;
 import pe.edu.uns.objetosperdidos.servicio.NuevoObjetoForm;
 import pe.edu.uns.objetosperdidos.servicio.ObjetoServicio;
+import pe.edu.uns.objetosperdidos.servicio.ReporteForm;
+import pe.edu.uns.objetosperdidos.servicio.ReporteServicio;
 
 import java.time.LocalDate;
 
@@ -26,10 +28,12 @@ public class DatosPrueba implements CommandLineRunner {
 
     private final ObjetoRepositorio objetos;
     private final ObjetoServicio servicio;
+    private final ReporteServicio reportes;
 
-    public DatosPrueba(ObjetoRepositorio objetos, ObjetoServicio servicio) {
+    public DatosPrueba(ObjetoRepositorio objetos, ObjetoServicio servicio, ReporteServicio reportes) {
         this.objetos = objetos;
         this.servicio = servicio;
+        this.reportes = reportes;
     }
 
     @Override
@@ -66,6 +70,14 @@ public class DatosPrueba implements CommandLineRunner {
             servicio.registrarDevolucion(usb, new DevolucionForm("0202310842", hoy.minusDays(14)));
             servicio.registrarDevolucion(chompa, new DevolucionForm("0202119020", hoy.minusDays(9)));
             servicio.registrarDevolucion(audifonos, new DevolucionForm("0202405561", hoy.minusDays(2)));
+
+            // Reportes de perdida de la cuenta estudiante (uno con coincidencias y otro sin ellas)
+            SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                    "estudiante", null, AuthorityUtils.createAuthorityList("ROLE_USUARIO")));
+            reportes.crear(new ReporteForm("Llavero con llaves de mi casa y una USB", Categoria.LLAVES,
+                    hoy.minusDays(4), "Biblioteca central", "estudiante@uns.edu.pe"));
+            reportes.crear(new ReporteForm("Mochila negra con laptop HP", Categoria.ELECTRONICO,
+                    hoy.minusDays(1), "Comedor universitario", null));
         } finally {
             SecurityContextHolder.clearContext();
         }

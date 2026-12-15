@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Pruebas minimas exigidas por la consigna del producto integrador (P1 a P4), mas P6 a P11. P5 esta en ReinicioTest. */
+/** Pruebas minimas exigidas por la consigna del producto integrador (P1 a P4), mas P6 a P12. P5 esta en ReinicioTest. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.DisplayName.class)
@@ -42,9 +42,12 @@ class PruebasMinimasTest {
     @Autowired MockMvc mvc;
     @Autowired UsuarioRepositorio usuarios;
     @Autowired PanelServicio panel;
+    @Autowired ReporteServicio reportes;
+    @Autowired pe.edu.uns.objetosperdidos.repositorio.ReporteRepositorio reporteRepo;
 
     @BeforeEach
     void limpiar() {
+        reporteRepo.deleteAll();
         devoluciones.deleteAll();
         objetos.deleteAll();
     }
@@ -266,6 +269,42 @@ class PruebasMinimasTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("REC-77")));
         mvc.perform(get("/objetos/NO-EXISTE").with(user("estudiante").roles("USUARIO")))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/catalogo"));
+    }
+
+    @Test
+    @DisplayName("P12 Un reporte de perdida encuentra coincidencias y solo lo ven su autor y el personal")
+    void p12ReporteDePerdida() throws Exception {
+        comoOperador("operador1");
+        String mochila = servicio.registrarObjeto(form("Mochila negra Totto con cuaderno", Categoria.ROPA, "Biblioteca central")).getCodigo();
+        servicio.registrarObjeto(form("Casaca roja", Categoria.ROPA, "Gimnasio"));
+        servicio.registrarObjeto(form("Mochila azul", Categoria.OTRO, "Biblioteca central"));
+
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                "estudiante", null, AuthorityUtils.createAuthorityList("ROLE_USUARIO")));
+        ReportePerdida r = reportes.crear(new ReporteForm("Mochila Totto negra", Categoria.ROPA,
+                LocalDate.now().minusDays(3), "Biblioteca", null));
+        assertThat(r.getCodigo()).matches("REP-\\d{4}-\\d{4}");
+        List<Coincidencia> c = reportes.coincidencias(r);
+        assertThat(c).hasSize(2);  // solo la categoria Ropa
+        assertThat(c.get(0).objeto().getCodigo()).isEqualTo(mochila);
+        assertThat(c.get(0).puntaje()).isEqualTo(100);
+        assertThat(c.get(0).getNivel()).isEqualTo("Alta");
+        assertThatThrownBy(() -> reportes.cambiarEstado(r.getCodigo(), EstadoReporte.RESUELTO))
+                .isInstanceOf(AccessDeniedException.class);
+        SecurityContextHolder.clearContext();
+
+        mvc.perform(get("/reportes/" + r.getCodigo()).with(user("estudiante").roles("USUARIO")))
+                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("Mochila negra Totto con cuaderno")));
+        mvc.perform(get("/reportes/" + r.getCodigo()).with(user("otro").roles("USUARIO")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/atencion/reportes").with(user("estudiante").roles("USUARIO")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/atencion/reportes").with(user("operador1").roles("OPERADOR")))
+                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString(r.getCodigo())));
+        mvc.perform(post("/reportes/" + r.getCodigo() + "/estado").param("estado", "RESUELTO")
+                        .with(user("operador1").roles("OPERADOR")).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        assertThat(reporteRepo.findByCodigo(r.getCodigo()).orElseThrow().getEstado()).isEqualTo(EstadoReporte.RESUELTO);
     }
 
     private static NuevoObjetoForm form(String descripcion, Categoria categoria, String lugar) {

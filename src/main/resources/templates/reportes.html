@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head(${todos} ? 'Reportes de pérdida' : 'Mis reportes')}"></head>
+<body class="app">
+<aside th:replace="~{fragmentos :: barra('reportes')}"></aside>
+<main class="contenido">
+    <header class="encabezado">
+        <div>
+            <p class="miga" th:text="${todos} ? 'Atención / Reportes de pérdida' : 'General / Mis reportes'"></p>
+            <h1 th:text="${todos} ? 'Reportes de pérdida' : 'Mis reportes'">Reportes</h1>
+            <p class="sub" th:text="${todos} ? 'Objetos que la comunidad reportó como perdidos y sus posibles coincidencias.' : 'Te mostramos los objetos encontrados que se parecen a lo que perdiste.'"></p>
+        </div>
+        <a th:unless="${todos}" class="boton" th:href="@{/reportes/nuevo}"><svg th:replace="~{fragmentos :: icono('bandera')}"></svg> Reportar pérdida</a>
+    </header>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <div class="tabla-envoltura" th:if="${!reportes.isEmpty()}">
+        <table>
+            <thead>
+            <tr><th>Objeto perdido</th><th>Categoría</th><th>Perdido el</th><th th:if="${todos}">Reportado por</th><th>Estado</th><th>Coincidencias</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${reportes}">
+                <td><b th:text="${r.descripcion}"></b><br><small class="tenue" th:text="${r.codigo} + ' · ' + ${r.lugarAproximado}"></small></td>
+                <td><span class="usuario-celda"><span class="cat-icono cat-chico" th:classappend="'cat-' + ${r.categoria}"><svg th:replace="~{fragmentos :: icono(${r.categoria.name()})}"></svg></span><span th:text="${r.categoria.etiqueta}"></span></span></td>
+                <td th:text="${#temporals.format(r.fechaPerdida, 'dd MMM yyyy')}"></td>
+                <td th:if="${todos}" th:text="${r.usuario}"></td>
+                <td><span class="etiqueta" th:classappend="${r.estado.name() == 'ABIERTO'} ? 'etiqueta-aviso' : (${r.estado.name() == 'RESUELTO'} ? 'etiqueta-ok' : 'etiqueta-gris')"><i></i><span th:text="${r.estado.etiqueta}"></span></span></td>
+                <td>
+                    <span th:if="${coincidencias[r.codigo] > 0}" class="etiqueta etiqueta-acento"><svg th:replace="~{fragmentos :: icono('chispa')}"></svg><span th:text="${coincidencias[r.codigo]} + ' posible' + (${coincidencias[r.codigo] > 1} ? 's' : '')"></span></span>
+                    <span th:unless="${coincidencias[r.codigo] > 0}" class="tenue">—</span>
+                </td>
+                <td class="derecha"><a class="enlace-accion" th:href="@{/reportes/{c}(c=${r.codigo})}">Ver <svg th:replace="~{fragmentos :: icono('flecha')}"></svg></a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="vacio" th:if="${reportes.isEmpty()}">
+        <svg th:replace="~{fragmentos :: icono('bandera')}"></svg>
+        <h3 th:text="${todos} ? 'No hay reportes de pérdida' : 'Aún no reportaste ninguna pérdida'"></h3>
+        <p>Cuando alguien reporte un objeto perdido, el sistema buscará coincidencias con los objetos encontrados.</p>
+        <a th:unless="${todos}" class="boton" th:href="@{/reportes/nuevo}">Reportar pérdida</a>
+    </div>
+</main>
+</body>
+</html>
