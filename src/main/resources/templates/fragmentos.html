@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Objetos perdidos UNS'">Objetos perdidos UNS</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<header th:fragment="cabecera" class="cabecera">
+    <a class="marca" th:href="@{/catalogo}">Objetos perdidos <span>UNS</span></a>
+    <nav>
+        <a th:href="@{/catalogo}">Catálogo</a>
+        <a sec:authorize="hasRole('OPERADOR')" th:href="@{/atencion/objetos/nuevo}">Registrar objeto</a>
+        <a sec:authorize="hasRole('OPERADOR')" th:href="@{/atencion/historial}">Historial</a>
+        <span sec:authorize="isAuthenticated()" class="usuario" sec:authentication="name">usuario</span>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="en-linea">
+            <button type="submit" class="enlace">Salir</button>
+        </form>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Ingresar</a>
+    </nav>
+</header>
+<div th:fragment="mensajes">
+    <p class="aviso ok" th:if="${mensaje}" th:text="${mensaje}"></p>
+    <p class="aviso error" th:if="${error}" th:text="${error}"></p>
+</div>
+</body>
+</html>

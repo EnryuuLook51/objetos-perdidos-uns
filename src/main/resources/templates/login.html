@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Ingresar')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main class="angosto">
+    <h1>Ingresar</h1>
+    <p class="aviso error" th:if="${param.error}">Usuario o contraseña incorrectos.</p>
+    <form th:action="@{/login}" method="post" class="formulario">
+        <label>Usuario <input type="text" name="username" autofocus></label>
+        <label>Contraseña <input type="password" name="password"></label>
+        <button type="submit">Ingresar</button>
+    </form>
+    <p class="sub">Cuentas ficticias del piloto: operador1, operador2 (personal de atención) y estudiante (comunidad). Contraseña: uns2026.</p>
+</main>
+</body>
+</html>

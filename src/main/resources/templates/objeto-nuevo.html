@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Registrar objeto')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main class="angosto">
+    <h1>Registrar objeto encontrado</h1>
+    <p class="sub">El sistema asigna un código único y el estado Disponible.</p>
+    <form th:action="@{/atencion/objetos}" th:object="${form}" method="post" class="formulario">
+        <label>Descripción
+            <input type="text" th:field="*{descripcion}" maxlength="150">
+            <small class="err" th:errors="*{descripcion}"></small>
+        </label>
+        <label>Categoría
+            <select th:field="*{categoria}">
+                <option value="">Seleccione</option>
+                <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.etiqueta}"></option>
+            </select>
+            <small class="err" th:errors="*{categoria}"></small>
+        </label>
+        <label>Fecha del hallazgo
+            <input type="date" th:field="*{fechaHallazgo}">
+            <small class="err" th:errors="*{fechaHallazgo}"></small>
+        </label>
+        <label>Lugar del hallazgo
+            <input type="text" th:field="*{lugarHallazgo}" maxlength="100" placeholder="Ej. Biblioteca central">
+            <small class="err" th:errors="*{lugarHallazgo}"></small>
+        </label>
+        <button type="submit">Registrar</button>
+    </form>
+</main>
+</body>
+</html>

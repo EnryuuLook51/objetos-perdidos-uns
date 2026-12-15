@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Historial')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main>
+    <h1>Historial de devoluciones</h1>
+    <p class="sub">Solo visible para el personal de atención. Se conserva al reiniciar la aplicación.</p>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <table th:if="${!devoluciones.isEmpty()}">
+        <thead>
+        <tr><th>Objeto</th><th>Descripción</th><th>Receptor</th><th>Fecha de entrega</th><th>Operador</th><th>Registrado</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="d : ${devoluciones}">
+            <td class="codigo" th:text="${d.objeto.codigo}"></td>
+            <td th:text="${d.objeto.descripcion}"></td>
+            <td th:text="${d.codigoReceptor}"></td>
+            <td th:text="${#temporals.format(d.fechaEntrega, 'dd/MM/yyyy')}"></td>
+            <td th:text="${d.operador}"></td>
+            <td th:text="${#temporals.format(d.registradoEn, 'dd/MM/yyyy HH:mm')}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="vacio" th:if="${devoluciones.isEmpty()}">Aún no hay devoluciones registradas.</p>
+</main>
+</body>
+</html>

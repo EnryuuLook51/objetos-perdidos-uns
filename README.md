@@ -1,0 +1,77 @@
+# Sistema de objetos perdidos de la UNS
+
+Producto integrador de la Unidad III · Sistemas de Información II · Sección 2.
+
+Aplicación web para que la comunidad universitaria consulte los objetos encontrados en el campus y el
+personal de atención registre su devolución. Usa Spring Boot 3.5, JPA (Hibernate), Thymeleaf,
+Spring Security y una base de datos H2 en archivo, por lo que los datos se conservan al reiniciar.
+
+## Requisitos
+
+- JDK 17 o superior (probado con JDK 21).
+- Maven 3.9 o superior (o el IDE con soporte Maven: NetBeans, IntelliJ IDEA, Eclipse, VS Code).
+
+## Ejecutar localmente
+
+```bash
+mvn spring-boot:run
+```
+
+O bien compilar y ejecutar el JAR:
+
+```bash
+mvn clean package
+java -jar target/objetos-perdidos-uns-1.0.0.jar
+```
+
+Abrir http://localhost:8080. La primera vez se cargan cinco objetos ficticios (OBJ-2026-0001 a OBJ-2026-0005).
+La base de datos queda en la carpeta `data/`. Para empezar desde cero, detener la aplicación y borrar `data/`.
+
+## Cuentas ficticias del piloto
+
+| Usuario     | Contraseña | Perfil                      | Puede hacer                                             |
+|-------------|------------|-----------------------------|---------------------------------------------------------|
+| (sin cuenta)| —          | Visitante                   | Ver y filtrar el catálogo de objetos disponibles        |
+| estudiante  | uns2026    | Comunidad universitaria     | Ver y filtrar el catálogo. No registra ni devuelve      |
+| operador1   | uns2026    | Personal de atención        | Registrar objetos, registrar devoluciones, ver historial|
+| operador2   | uns2026    | Personal de atención        | Igual que operador1 (para la prueba de concurrencia)    |
+
+## Ejecutar las pruebas
+
+```bash
+mvn test
+```
+
+| Prueba | Clase | Qué verifica |
+|---|---|---|
+| P1 | PruebasMinimasTest | Registro con código único y estado Disponible |
+| P2 | PruebasMinimasTest | Filtro del catálogo por categoría y por lugar |
+| P3 | PruebasMinimasTest | Usuario sin permiso de atención: devolución rechazada, objeto sigue Disponible |
+| P4 | PruebasMinimasTest | Dos operadores devuelven el mismo objeto a la vez: una sola devolución |
+| P5 | ReinicioTest | Tras reiniciar, el historial conserva la devolución y el objeto sigue fuera del catálogo |
+| P6 | PruebasMinimasTest | Segunda devolución secuencial rechazada |
+| P7 | PruebasMinimasTest | Sin sesión no se accede al registro |
+
+## Cómo se garantiza la devolución única
+
+1. `ObjetoRepositorio.bloquearPorCodigo` lee el objeto con bloqueo pesimista (`SELECT ... FOR UPDATE`):
+   el segundo operador espera a que termine la transacción del primero.
+2. Al obtener el bloqueo, el servicio vuelve a comprobar el estado y lanza `ObjetoNoDisponibleException` si ya es «Devuelto».
+3. Respaldo en la base de datos: restricción única `uk_devolucion_objeto` sobre `devolucion.objeto_id` y columna `@Version`.
+
+## Estructura
+
+```
+src/main/java/pe/edu/uns/objetosperdidos
+├── config/        Seguridad (perfiles) y datos de prueba
+├── dominio/       Entidades JPA: ObjetoEncontrado, Devolucion, Categoria, EstadoObjeto
+├── repositorio/   Repositorios Spring Data JPA
+├── servicio/      Reglas de negocio, autorización y transacciones
+└── web/           Controladores MVC
+src/main/resources/templates   Vistas Thymeleaf
+src/test/java                  Pruebas mínimas P1–P7
+```
+
+## Consola de base de datos
+
+Con la aplicación en ejecución: http://localhost:8080/h2-console, JDBC URL `jdbc:h2:file:./data/objetosperdidos`, usuario `sa`, sin contraseña.

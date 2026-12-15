@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Registrar devolución')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main class="angosto">
+    <h1>Registrar devolución</h1>
+    <dl class="ficha">
+        <dt>Código</dt><dd class="codigo" th:text="${objeto.codigo}"></dd>
+        <dt>Descripción</dt><dd th:text="${objeto.descripcion}"></dd>
+        <dt>Lugar</dt><dd th:text="${objeto.lugarHallazgo}"></dd>
+        <dt>Estado</dt><dd th:text="${objeto.estado.etiqueta}"></dd>
+    </dl>
+    <p class="aviso error" th:unless="${objeto.estaDisponible()}">Este objeto ya fue devuelto.</p>
+    <form th:if="${objeto.estaDisponible()}" th:action="@{/atencion/objetos/{c}/devolucion(c=${objeto.codigo})}"
+          th:object="${form}" method="post" class="formulario">
+        <label>Código del receptor (ficticio)
+            <input type="text" th:field="*{codigoReceptor}" placeholder="Ej. 0202012345">
+            <small class="err" th:errors="*{codigoReceptor}"></small>
+        </label>
+        <label>Fecha de entrega
+            <input type="date" th:field="*{fechaEntrega}">
+            <small class="err" th:errors="*{fechaEntrega}"></small>
+        </label>
+        <button type="submit">Confirmar devolución</button>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Acceso denegado')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main class="angosto">
+    <h1>Acceso denegado</h1>
+    <p class="aviso error">Su cuenta no tiene permisos de atención. La operación fue rechazada y el objeto conserva su estado.</p>
+    <a th:href="@{/catalogo}">Volver al catálogo</a>
+</main>
+</body>
+</html>

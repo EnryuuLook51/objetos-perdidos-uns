@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Catálogo')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main>
+    <h1>Objetos encontrados disponibles</h1>
+    <p class="sub">Si reconoces un objeto, acércate a la oficina de atención con tu código universitario.</p>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <form class="filtros" th:action="@{/catalogo}" method="get">
+        <label>Categoría
+            <select name="categoria">
+                <option value="">Todas</option>
+                <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.etiqueta}"
+                        th:selected="${c == categoriaSel}"></option>
+            </select>
+        </label>
+        <label>Lugar del hallazgo
+            <input type="text" name="lugar" list="lugares" th:value="${lugarSel}" placeholder="Ej. Biblioteca">
+            <datalist id="lugares"><option th:each="l : ${lugares}" th:value="${l}"></option></datalist>
+        </label>
+        <button type="submit">Filtrar</button>
+        <a th:href="@{/catalogo}">Limpiar</a>
+    </form>
+
+    <table th:if="${!objetos.isEmpty()}">
+        <thead>
+        <tr><th>Código</th><th>Descripción</th><th>Categoría</th><th>Fecha</th><th>Lugar</th><th>Estado</th>
+            <th sec:authorize="hasRole('OPERADOR')"></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="o : ${objetos}">
+            <td class="codigo" th:text="${o.codigo}"></td>
+            <td th:text="${o.descripcion}"></td>
+            <td th:text="${o.categoria.etiqueta}"></td>
+            <td th:text="${#temporals.format(o.fechaHallazgo, 'dd/MM/yyyy')}"></td>
+            <td th:text="${o.lugarHallazgo}"></td>
+            <td><span class="estado" th:text="${o.estado.etiqueta}"></span></td>
+            <td sec:authorize="hasRole('OPERADOR')">
+                <a class="boton" th:href="@{/atencion/objetos/{c}/devolucion(c=${o.codigo})}">Registrar devolución</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="vacio" th:if="${objetos.isEmpty()}">No hay objetos disponibles que coincidan con el filtro.</p>
+</main>
+</body>
+</html>
