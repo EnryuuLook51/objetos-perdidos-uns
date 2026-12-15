@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import pe.edu.uns.objetosperdidos.dominio.*;
 import pe.edu.uns.objetosperdidos.repositorio.DevolucionRepositorio;
 import pe.edu.uns.objetosperdidos.repositorio.ObjetoRepositorio;
+import pe.edu.uns.objetosperdidos.repositorio.UsuarioRepositorio;
 import pe.edu.uns.objetosperdidos.servicio.*;
 
 import java.time.LocalDate;
@@ -20,13 +21,16 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Pruebas minimas exigidas por la consigna del producto integrador (P1 a P4). P5 esta en ReinicioTest. */
+/** Pruebas minimas exigidas por la consigna del producto integrador (P1 a P4), mas P6 a P9. P5 esta en ReinicioTest. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.DisplayName.class)
@@ -36,6 +40,7 @@ class PruebasMinimasTest {
     @Autowired ObjetoRepositorio objetos;
     @Autowired DevolucionRepositorio devoluciones;
     @Autowired MockMvc mvc;
+    @Autowired UsuarioRepositorio usuarios;
 
     @BeforeEach
     void limpiar() {
@@ -77,8 +82,8 @@ class PruebasMinimasTest {
                 .allMatch(o -> o.getLugarHallazgo().equals("Biblioteca central"));
         assertThat(servicio.catalogo(Categoria.DOCUMENTO, "pabellon")).isEmpty();
 
-        // Acceso publico (sin iniciar sesion) a la pagina del catalogo filtrado
-        mvc.perform(get("/catalogo").param("categoria", "DOCUMENTO"))
+        // Un usuario de la comunidad (con sesion iniciada) ve el catalogo filtrado
+        mvc.perform(get("/catalogo").param("categoria", "DOCUMENTO").with(user("estudiante").roles("USUARIO")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Carne universitario")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Calculadora"))));
@@ -166,6 +171,50 @@ class PruebasMinimasTest {
     void p7RegistroRequiereSesion() throws Exception {
         mvc.perform(get("/atencion/objetos/nuevo")).andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("**/login"));
+    }
+
+    @Test
+    @DisplayName("P8 Sin iniciar sesion no se puede ver ninguna pagina: se redirige al ingreso")
+    void p8TodoRequiereSesion() throws Exception {
+        for (String ruta : List.of("/", "/catalogo", "/atencion/historial")) {
+            mvc.perform(get(ruta)).andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrlPattern("**/login"));
+        }
+        mvc.perform(get("/login")).andExpect(status().isOk());
+        mvc.perform(get("/registro")).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("P9 Una persona crea su cuenta, ingresa con ella y solo tiene el perfil de comunidad")
+    void p9RegistroDeCuenta() throws Exception {
+        String nombre = "nuevo" + System.nanoTime() % 100000;
+        mvc.perform(post("/registro").with(csrf())
+                        .param("nombreCompleto", "Persona de prueba").param("nombreUsuario", nombre)
+                        .param("clave", "claveSegura1").param("confirmacion", "claveSegura1"))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
+
+        Usuario creado = usuarios.findByNombreUsuarioIgnoreCase(nombre).orElseThrow();
+        assertThat(creado.getRol()).isEqualTo(Rol.USUARIO);
+        assertThat(creado.getClaveCifrada()).startsWith("{bcrypt}").doesNotContain("claveSegura1");
+
+        // Nombre repetido o contraseñas distintas: no se crea la cuenta
+        mvc.perform(post("/registro").with(csrf())
+                        .param("nombreCompleto", "Otra persona").param("nombreUsuario", nombre.toUpperCase())
+                        .param("clave", "otraClave12").param("confirmacion", "otraClave12"))
+                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("ya está registrado")));
+        mvc.perform(post("/registro").with(csrf())
+                        .param("nombreCompleto", "Otra persona").param("nombreUsuario", nombre + "x")
+                        .param("clave", "otraClave12").param("confirmacion", "distinta123"))
+                .andExpect(status().isOk());
+        assertThat(usuarios.existsByNombreUsuarioIgnoreCase(nombre + "x")).isFalse();
+
+        // Ingreso con la cuenta nueva y prueba de que no tiene acceso a atencion
+        mvc.perform(formLogin("/login").user(nombre).password("claveSegura1"))
+                .andExpect(authenticated().withUsername(nombre).withRoles("USUARIO"));
+        mvc.perform(formLogin("/login").user(nombre).password("incorrecta"))
+                .andExpect(unauthenticated());
+        mvc.perform(get("/atencion/objetos/nuevo").with(user(nombre).roles("USUARIO")))
+                .andExpect(status().isForbidden());
     }
 
     private static NuevoObjetoForm form(String descripcion, Categoria categoria, String lugar) {

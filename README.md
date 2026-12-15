@@ -31,10 +31,13 @@ La base de datos queda en la carpeta `data/`. Para empezar desde cero, detener l
 
 | Usuario     | Contraseña | Perfil                      | Puede hacer                                             |
 |-------------|------------|-----------------------------|---------------------------------------------------------|
-| (sin cuenta)| —          | Visitante                   | Ver y filtrar el catálogo de objetos disponibles        |
+| (sin cuenta)| —          | Visitante                   | Solo ve la pantalla de ingreso y puede crear su cuenta  |
 | estudiante  | uns2026    | Comunidad universitaria     | Ver y filtrar el catálogo. No registra ni devuelve      |
 | operador1   | uns2026    | Personal de atención        | Registrar objetos, registrar devoluciones, ver historial|
 | operador2   | uns2026    | Personal de atención        | Igual que operador1 (para la prueba de concurrencia)    |
+
+Todo el sistema exige iniciar sesión. Cualquier persona puede crear su cuenta en `/registro`
+(perfil comunidad universitaria). Las cuentas se guardan en la tabla `usuario` con la contraseña cifrada con BCrypt.
 
 ## Ejecutar las pruebas
 

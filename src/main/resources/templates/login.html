@@ -5,12 +5,16 @@
 <header th:replace="~{fragmentos :: cabecera}"></header>
 <main class="angosto">
     <h1>Ingresar</h1>
+    <p class="sub">Inicie sesión para consultar los objetos encontrados en el campus.</p>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
     <p class="aviso error" th:if="${param.error}">Usuario o contraseña incorrectos.</p>
+    <p class="aviso ok" th:if="${param.salir}">Sesión cerrada.</p>
     <form th:action="@{/login}" method="post" class="formulario">
-        <label>Usuario <input type="text" name="username" autofocus></label>
-        <label>Contraseña <input type="password" name="password"></label>
+        <label>Usuario <input type="text" name="username" autocomplete="username" required autofocus></label>
+        <label>Contraseña <input type="password" name="password" autocomplete="current-password" required></label>
         <button type="submit">Ingresar</button>
     </form>
+    <p class="sub">¿No tiene cuenta? <a th:href="@{/registro}">Regístrese aquí</a>.</p>
     <p class="sub">Cuentas ficticias del piloto: operador1, operador2 (personal de atención) y estudiante (comunidad). Contraseña: uns2026.</p>
 </main>
 </body>

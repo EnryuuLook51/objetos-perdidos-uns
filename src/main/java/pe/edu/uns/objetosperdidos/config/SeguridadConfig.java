@@ -4,20 +4,17 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 /**
- * PB-01: acceso con perfiles.
- * - Publico (sin cuenta): catalogo de objetos disponibles.
+ * PB-01: acceso con perfiles. Todo el sistema exige iniciar sesion.
+ * - Sin sesion: solo la pantalla de ingreso y el registro de cuenta.
  * - ROLE_USUARIO (comunidad universitaria): catalogo; no puede registrar ni devolver.
  * - ROLE_OPERADOR (personal de atencion): registrar objetos, devoluciones e historial.
- * Las cuentas son ficticias y solo sirven para el piloto.
+ * Las cuentas se guardan en la tabla usuario con la contraseña cifrada (BCrypt).
  */
 @Configuration
 @EnableMethodSecurity
@@ -27,12 +24,12 @@ public class SeguridadConfig {
     SecurityFilterChain filtros(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/catalogo", "/css/**", "/login", "/error").permitAll()
-                .requestMatchers(AntPathRequestMatcher.antMatcher("/h2-console/**")).permitAll()
+                .requestMatchers("/css/**", "/login", "/registro", "/error").permitAll()
                 .requestMatchers("/atencion/**").hasRole("OPERADOR")
+                .requestMatchers(AntPathRequestMatcher.antMatcher("/h2-console/**")).hasRole("OPERADOR")
                 .anyRequest().authenticated())
             .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/catalogo", false).permitAll())
-            .logout(logout -> logout.logoutSuccessUrl("/catalogo?salir"))
+            .logout(logout -> logout.logoutSuccessUrl("/login?salir").permitAll())
             .exceptionHandling(e -> e.accessDeniedPage("/acceso-denegado"))
             .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/h2-console/**")))
             .headers(h -> h.frameOptions(f -> f.sameOrigin()));
@@ -42,14 +39,5 @@ public class SeguridadConfig {
     @Bean
     PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
-    }
-
-    @Bean
-    UserDetailsService usuarios(PasswordEncoder encoder) {
-        return new InMemoryUserDetailsManager(
-            User.withUsername("operador1").password(encoder.encode("uns2026")).roles("OPERADOR").build(),
-            User.withUsername("operador2").password(encoder.encode("uns2026")).roles("OPERADOR").build(),
-            User.withUsername("estudiante").password(encoder.encode("uns2026")).roles("USUARIO").build()
-        );
     }
 }
