@@ -137,7 +137,7 @@
     <article class="panel alerta-custodia" sec:authorize="hasRole('OPERADOR')" th:if="${!enCustodiaLarga.isEmpty()}">
         <div class="panel-titulo">
             <h3><svg th:replace="~{fragmentos :: icono('reloj')}"></svg> Sin reclamar hace más de <span th:text="${diasAlerta}"></span> días</h3>
-            <span class="tenue chico">Considera difundirlos o aplicar la política de custodia</span>
+            <a th:href="@{/catalogo(orden='antiguos')}" th:text="${totalCustodiaLarga > enCustodiaLarga.size()} ? 'Ver los ' + ${totalCustodiaLarga} + ' en el catálogo' : 'Ver en el catálogo'">Ver en el catálogo</a>
         </div>
         <div class="fichas-mini">
             <a th:each="o : ${enCustodiaLarga}" th:href="@{/objetos/{c}(c=${o.codigo})}" class="ficha-mini">

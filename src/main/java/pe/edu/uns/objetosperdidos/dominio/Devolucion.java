@@ -43,6 +43,11 @@ public class Devolucion {
     }
 
     public Long getId() { return id; }
+    /** Solo para la carga de datos historicos del piloto: fija la marca de registro real. */
+    public void ajustarRegistradoEn(LocalDateTime momento) {
+        this.registradoEn = momento;
+    }
+
     public ObjetoEncontrado getObjeto() { return objeto; }
     public String getCodigoReceptor() { return codigoReceptor; }
     public LocalDate getFechaEntrega() { return fechaEntrega; }

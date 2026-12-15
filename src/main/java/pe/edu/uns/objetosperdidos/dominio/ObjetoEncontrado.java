@@ -80,6 +80,11 @@ public class ObjetoEncontrado {
     public String getCodigo() { return codigo; }
     public String getDescripcion() { return descripcion; }
     public Categoria getCategoria() { return categoria; }
+    /** Solo para la carga de datos historicos del piloto: fija la marca de registro real. */
+    public void ajustarRegistradoEn(LocalDateTime momento) {
+        this.registradoEn = momento;
+    }
+
     public LocalDate getFechaHallazgo() { return fechaHallazgo; }
     public String getLugarHallazgo() { return lugarHallazgo; }
     public EstadoObjeto getEstado() { return estado; }

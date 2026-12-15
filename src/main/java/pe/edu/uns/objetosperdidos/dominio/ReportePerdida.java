@@ -70,6 +70,11 @@ public class ReportePerdida {
         this.codigo = codigo;
     }
 
+    /** Solo para la carga de datos historicos del piloto: fija la marca de registro real. */
+    public void ajustarCreadoEn(LocalDateTime momento) {
+        this.creadoEn = momento;
+    }
+
     public Long getId() { return id; }
     public String getCodigo() { return codigo; }
     public String getUsuario() { return usuario; }

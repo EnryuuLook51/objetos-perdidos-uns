@@ -49,9 +49,12 @@ public class CatalogoController {
         model.addAttribute("e", e);
         model.addAttribute("semanasJson", semanasJson(e));
         model.addAttribute("diasAlerta", diasAlerta);
-        model.addAttribute("enCustodiaLarga", servicio.catalogo(null, null).stream()
+        List<ObjetoEncontrado> custodiaLarga = servicio.catalogo(null, null).stream()
                 .filter(o -> o.getDiasEnCustodia() >= diasAlerta)
-                .sorted(Comparator.comparing(ObjetoEncontrado::getFechaHallazgo)).toList());
+                .sorted(Comparator.comparing(ObjetoEncontrado::getFechaHallazgo)).toList();
+        // En el panel solo se muestran los 6 mas antiguos; el resto se ve en el catalogo
+        model.addAttribute("enCustodiaLarga", custodiaLarga.stream().limit(6).toList());
+        model.addAttribute("totalCustodiaLarga", custodiaLarga.size());
         var mios = reportes.misReportes().stream().filter(r -> r.estaAbierto()).toList();
         model.addAttribute("misReportes", mios);
         model.addAttribute("coincidenciasMias", reportes.conteoCoincidencias(mios).values().stream().mapToInt(Integer::intValue).sum());

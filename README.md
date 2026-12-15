@@ -39,6 +39,17 @@ La base de datos queda en la carpeta `data/`. Para empezar desde cero, detener l
 Todo el sistema exige iniciar sesión. Cualquier persona puede crear su cuenta en `/registro`
 (perfil comunidad universitaria). Las cuentas se guardan en la tabla `usuario` con la contraseña cifrada con BCrypt.
 
+## Datos de prueba
+
+Con `app.datos-prueba.cargar=true` y la base vacía se cargan unas 12 semanas de operación simulada
+(semilla fija, siempre los mismos datos): unos 75 objetos hallados sobre todo de lunes a viernes,
+registrados en horario de oficina, más de la mitad devueltos entre 1 y 10 días después, y 8 reportes
+de pérdida de 4 estudiantes (`estudiante`, `lvasquez`, `mrojas`, `jcastillo`, clave `uns2026`; los tres últimos ficticios).
+
+Los pabellones, aulas y auditorios se tomaron del programa público de la Semana Nacional de la Ciencia 2023 de la UNS.
+"Biblioteca central", "Comedor universitario", "Laboratorio de cómputo" y "Losa deportiva" son nombres genéricos
+no confirmados, y el formato del código del receptor es ilustrativo.
+
 ## Funciones principales
 
 - **Panel** con indicadores (disponibles, devueltos, tasa y tiempo medio de devolución), gráficos por categoría y lugar.
