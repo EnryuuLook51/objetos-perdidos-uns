@@ -30,3 +30,9 @@ th { background: #eef2f6; }
 .ficha dt { color: #5a6775; }
 .ficha dd { margin: 0; }
 .vacio { color: #5a6775; font-style: italic; }
+.demo { background: #fff; border: 1px dashed var(--acento); border-radius: 8px; padding: 16px 20px; margin-top: 20px; }
+.demo h2 { font-size: 18px; margin: 0; }
+.demo-cuenta { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--borde); }
+.demo-cuenta:first-of-type { border-top: 0; }
+.demo-cuenta small { display: block; margin: 2px 0 0; }
+.demo-cuenta button { white-space: nowrap; }

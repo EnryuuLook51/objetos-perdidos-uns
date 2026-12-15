@@ -180,7 +180,12 @@ class PruebasMinimasTest {
             mvc.perform(get(ruta)).andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrlPattern("**/login"));
         }
-        mvc.perform(get("/login")).andExpect(status().isOk());
+        mvc.perform(get("/login")).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Entrar como operador1")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Entrar como estudiante")));
+        // Las cuentas de prueba funcionan con la contraseña mostrada
+        mvc.perform(formLogin("/login").user("operador1").password("uns2026"))
+                .andExpect(authenticated().withUsername("operador1").withRoles("OPERADOR"));
         mvc.perform(get("/registro")).andExpect(status().isOk());
     }
 

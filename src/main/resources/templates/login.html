@@ -15,7 +15,23 @@
         <button type="submit">Ingresar</button>
     </form>
     <p class="sub">¿No tiene cuenta? <a th:href="@{/registro}">Regístrese aquí</a>.</p>
-    <p class="sub">Cuentas ficticias del piloto: operador1, operador2 (personal de atención) y estudiante (comunidad). Contraseña: uns2026.</p>
+    <section class="demo" th:if="${@environment.getProperty('app.cuentas-demo.mostrar', 'true') == 'true'}">
+        <h2>Cuentas de prueba</h2>
+        <p class="sub">Ingrese con un clic. Contraseña de todas: <code>uns2026</code></p>
+        <div class="demo-cuenta" th:each="c : ${ {{'operador1','Personal de atención','Registra objetos y devoluciones, ve el historial'},
+                                                  {'operador2','Personal de atención','Igual que operador1 (prueba de concurrencia)'},
+                                                  {'estudiante','Comunidad universitaria','Solo consulta y filtra el catálogo'}} }">
+            <div>
+                <strong><code th:text="${c[0]}">usuario</code></strong> · <span th:text="${c[1]}">rol</span>
+                <small class="sub" th:text="${c[2]}">permisos</small>
+            </div>
+            <form th:action="@{/login}" method="post">
+                <input type="hidden" name="username" th:value="${c[0]}">
+                <input type="hidden" name="password" value="uns2026">
+                <button type="submit" th:text="'Entrar como ' + ${c[0]}">Entrar</button>
+            </form>
+        </div>
+    </section>
 </main>
 </body>
 </html>
