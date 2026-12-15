@@ -28,7 +28,7 @@ public class SeguridadConfig {
                 .requestMatchers("/atencion/**").hasRole("OPERADOR")
                 .requestMatchers(AntPathRequestMatcher.antMatcher("/h2-console/**")).hasRole("OPERADOR")
                 .anyRequest().authenticated())
-            .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/catalogo", false).permitAll())
+            .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/panel", false).permitAll())
             .logout(logout -> logout.logoutSuccessUrl("/login?salir").permitAll())
             .exceptionHandling(e -> e.accessDeniedPage("/acceso-denegado"))
             .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/h2-console/**")))

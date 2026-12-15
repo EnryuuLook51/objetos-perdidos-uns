@@ -26,11 +26,24 @@ public interface ObjetoRepositorio extends JpaRepository<ObjetoEncontrado, Long>
             where o.estado = :estado
               and (:categoria is null or o.categoria = :categoria)
               and (:lugar is null or lower(o.lugarHallazgo) like lower(concat('%', :lugar, '%')))
+              and (:texto is null or lower(o.descripcion) like lower(concat('%', :texto, '%'))
+                                  or lower(o.codigo) like lower(concat('%', :texto, '%')))
             order by o.fechaHallazgo desc, o.codigo
             """)
     List<ObjetoEncontrado> buscar(@Param("estado") EstadoObjeto estado,
                                   @Param("categoria") Categoria categoria,
-                                  @Param("lugar") String lugar);
+                                  @Param("lugar") String lugar,
+                                  @Param("texto") String texto);
+
+    long countByEstado(EstadoObjeto estado);
+
+    List<ObjetoEncontrado> findTop5ByOrderByRegistradoEnDesc();
+
+    @Query("select o.categoria, count(o) from ObjetoEncontrado o group by o.categoria order by count(o) desc")
+    List<Object[]> contarPorCategoria();
+
+    @Query("select o.lugarHallazgo, count(o) from ObjetoEncontrado o group by o.lugarHallazgo order by count(o) desc")
+    List<Object[]> contarPorLugar();
 
     @Query("select distinct o.lugarHallazgo from ObjetoEncontrado o where o.estado = :estado order by o.lugarHallazgo")
     List<String> lugares(@Param("estado") EstadoObjeto estado);

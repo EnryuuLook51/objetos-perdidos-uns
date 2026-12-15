@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head(${objeto.descripcion})}"></head>
+<body class="app">
+<aside th:replace="~{fragmentos :: barra('catalogo')}"></aside>
+<main class="contenido">
+    <header class="encabezado">
+        <div>
+            <p class="miga"><a th:href="@{/catalogo}">Catálogo</a> / <span th:text="${objeto.codigo}"></span></p>
+            <h1 th:text="${objeto.descripcion}">Objeto</h1>
+            <p class="sub" th:text="${objeto.categoria.etiqueta}"></p>
+        </div>
+        <a sec:authorize="hasRole('OPERADOR')" th:if="${objeto.estaDisponible()}" class="boton"
+           th:href="@{/atencion/objetos/{c}/devolucion(c=${objeto.codigo})}"><svg th:replace="~{fragmentos :: icono('devuelto')}"></svg> Registrar devolución</a>
+    </header>
+
+    <div class="rejilla-ficha">
+        <div class="columna">
+            <article class="panel ficha-grande">
+                <span class="cat-icono cat-grande" th:classappend="'cat-' + ${objeto.categoria}"><svg th:replace="~{fragmentos :: icono(${objeto.categoria.name()})}"></svg></span>
+                <dl class="datos">
+                    <div><dt>Código</dt><dd><code th:text="${objeto.codigo}"></code></dd></div>
+                    <div><dt>Estado</dt><dd><span class="etiqueta" th:classappend="${objeto.estaDisponible()} ? 'etiqueta-ok' : 'etiqueta-gris'"><i></i><span th:text="${objeto.estado.etiqueta}"></span></span></dd></div>
+                    <div><dt>Lugar del hallazgo</dt><dd th:text="${objeto.lugarHallazgo}"></dd></div>
+                    <div><dt>Fecha del hallazgo</dt><dd th:text="${#temporals.format(objeto.fechaHallazgo, 'dd MMMM yyyy')}"></dd></div>
+                    <div><dt>Categoría</dt><dd th:text="${objeto.categoria.etiqueta}"></dd></div>
+                    <div><dt>Días en custodia</dt>
+                        <dd th:text="${devolucion == null} ? ${T(java.time.temporal.ChronoUnit).DAYS.between(objeto.fechaHallazgo, T(java.time.LocalDate).now())} + ' días' : 'Ya entregado'"></dd></div>
+                </dl>
+            </article>
+            <article class="panel panel-info" th:if="${objeto.estaDisponible()}" sec:authorize="!hasRole('OPERADOR')">
+                <div class="panel-titulo"><h3>¿Es tuyo?</h3></div>
+                <ol class="pasos">
+                    <li>Anota el código <code th:text="${objeto.codigo}"></code>.</li>
+                    <li>Acércate a la oficina de atención con tu carné universitario.</li>
+                    <li>Describe alguna seña particular del objeto para confirmar que es tuyo.</li>
+                </ol>
+            </article>
+        </div>
+        <article class="panel">
+            <div class="panel-titulo"><h3>Actividad</h3></div>
+            <ol class="linea-tiempo">
+                <li>
+                    <span class="punto"><svg th:replace="~{fragmentos :: icono('lugar')}"></svg></span>
+                    <div><p><b>Encontrado</b> en <span th:text="${objeto.lugarHallazgo}"></span></p>
+                        <small th:text="${#temporals.format(objeto.fechaHallazgo, 'dd MMM yyyy')}"></small></div>
+                </li>
+                <li>
+                    <span class="punto"><svg th:replace="~{fragmentos :: icono('nuevo')}"></svg></span>
+                    <div><p><b>Registrado</b> por <span th:text="${objeto.registradoPor}"></span></p>
+                        <small th:text="${#temporals.format(objeto.registradoEn, 'dd MMM yyyy, HH:mm')}"></small></div>
+                </li>
+                <li th:if="${devolucion != null}">
+                    <span class="punto punto-ok"><svg th:replace="~{fragmentos :: icono('check')}"></svg></span>
+                    <div><p><b>Devuelto</b> a su dueño<span sec:authorize="hasRole('OPERADOR')"> (<span th:text="${devolucion.codigoReceptor}"></span>) por <span th:text="${devolucion.operador}"></span></span></p>
+                        <small th:text="${#temporals.format(devolucion.fechaEntrega, 'dd MMM yyyy')}"></small></div>
+                </li>
+                <li th:if="${devolucion == null}" class="pendiente">
+                    <span class="punto"><svg th:replace="~{fragmentos :: icono('reloj')}"></svg></span>
+                    <div><b>Esperando a su dueño</b><small>Disponible en la oficina de atención</small></div>
+                </li>
+            </ol>
+        </article>
+    </div>
+</main>
+</body>
+</html>

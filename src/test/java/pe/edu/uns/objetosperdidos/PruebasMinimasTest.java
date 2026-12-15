@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Pruebas minimas exigidas por la consigna del producto integrador (P1 a P4), mas P6 a P9. P5 esta en ReinicioTest. */
+/** Pruebas minimas exigidas por la consigna del producto integrador (P1 a P4), mas P6 a P11. P5 esta en ReinicioTest. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.DisplayName.class)
@@ -41,6 +41,7 @@ class PruebasMinimasTest {
     @Autowired DevolucionRepositorio devoluciones;
     @Autowired MockMvc mvc;
     @Autowired UsuarioRepositorio usuarios;
+    @Autowired PanelServicio panel;
 
     @BeforeEach
     void limpiar() {
@@ -176,7 +177,7 @@ class PruebasMinimasTest {
     @Test
     @DisplayName("P8 Sin iniciar sesion no se puede ver ninguna pagina: se redirige al ingreso")
     void p8TodoRequiereSesion() throws Exception {
-        for (String ruta : List.of("/", "/catalogo", "/atencion/historial")) {
+        for (String ruta : List.of("/", "/panel", "/catalogo", "/objetos/OBJ-2026-0001", "/atencion/historial")) {
             mvc.perform(get(ruta)).andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrlPattern("**/login"));
         }
@@ -220,6 +221,51 @@ class PruebasMinimasTest {
                 .andExpect(unauthenticated());
         mvc.perform(get("/atencion/objetos/nuevo").with(user(nombre).roles("USUARIO")))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("P10 Se busca en el catalogo por texto de la descripcion o por codigo")
+    void p10BusquedaPorTexto() throws Exception {
+        comoOperador("operador1");
+        String codigo = servicio.registrarObjeto(form("Mochila negra Totto", Categoria.ROPA, "Biblioteca")).getCodigo();
+        servicio.registrarObjeto(form("Celular Samsung A54", Categoria.ELECTRONICO, "Comedor"));
+        SecurityContextHolder.clearContext();
+
+        assertThat(servicio.catalogo(null, null, "totto")).extracting(ObjetoEncontrado::getCodigo).containsExactly(codigo);
+        assertThat(servicio.catalogo(null, null, codigo.toLowerCase())).hasSize(1);
+        assertThat(servicio.catalogo(Categoria.ELECTRONICO, null, "mochila")).isEmpty();
+        mvc.perform(get("/catalogo").param("q", "samsung").with(user("estudiante").roles("USUARIO")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Celular Samsung A54")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Mochila negra"))));
+    }
+
+    @Test
+    @DisplayName("P11 El panel muestra los indicadores y la ficha del objeto su actividad")
+    void p11PanelYFicha() throws Exception {
+        comoOperador("operador1");
+        String a = servicio.registrarObjeto(form("Billetera marron", Categoria.OTRO, "Biblioteca")).getCodigo();
+        servicio.registrarObjeto(form("Casaca roja", Categoria.ROPA, "Biblioteca"));
+        servicio.registrarDevolucion(a, new DevolucionForm("REC-77", LocalDate.now()));
+        SecurityContextHolder.clearContext();
+
+        Estadisticas e = panel.calcular();
+        assertThat(e.total()).isEqualTo(2);
+        assertThat(e.disponibles()).isEqualTo(1);
+        assertThat(e.devueltos()).isEqualTo(1);
+        assertThat(e.tasaDevolucion()).isEqualTo(50);
+        assertThat(e.diasPromedioDevolucion()).isEqualTo(1.0);
+        assertThat(e.porLugar()).first().satisfies(c -> assertThat(c.cantidad()).isEqualTo(2));
+
+        mvc.perform(get("/panel").with(user("estudiante").roles("USUARIO")))
+                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("50%")));
+        mvc.perform(get("/objetos/" + a).with(user("estudiante").roles("USUARIO")))
+                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("Devuelto")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("REC-77"))));
+        mvc.perform(get("/objetos/" + a).with(user("operador1").roles("OPERADOR")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("REC-77")));
+        mvc.perform(get("/objetos/NO-EXISTE").with(user("estudiante").roles("USUARIO")))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/catalogo"));
     }
 
     private static NuevoObjetoForm form(String descripcion, Categoria categoria, String lugar) {

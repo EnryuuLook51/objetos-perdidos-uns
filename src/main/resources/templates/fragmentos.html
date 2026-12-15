@@ -20,6 +20,13 @@
 
 <!-- Iconos (trazos simples de 24x24) -->
 <svg th:fragment="icono(nombre)" class="icono" viewBox="0 0 24 24" aria-hidden="true" th:switch="${nombre}">
+    <g th:case="'panel'"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></g>
+    <g th:case="'caja'"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></g>
+    <g th:case="'devuelto'"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></g>
+    <g th:case="'porcentaje'"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></g>
+    <g th:case="'reloj'"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
+    <g th:case="'usuario'"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></g>
+    <g th:case="'info'"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></g>
     <g th:case="'catalogo'"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g>
     <g th:case="'nuevo'"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></g>
     <g th:case="'historial'"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></g>
@@ -41,9 +48,11 @@
 
 <!-- Barra lateral de la aplicacion -->
 <aside th:fragment="barra(activo)" class="barra">
-    <a class="barra-logo" th:href="@{/catalogo}"><span th:replace="~{fragmentos :: logo}"></span></a>
+    <a class="barra-logo" th:href="@{/panel}"><span th:replace="~{fragmentos :: logo}"></span></a>
     <nav class="barra-nav">
         <p class="barra-seccion">General</p>
+        <a th:href="@{/panel}" th:classappend="${activo == 'panel'} ? 'activo'">
+            <svg th:replace="~{fragmentos :: icono('panel')}"></svg> Panel</a>
         <a th:href="@{/catalogo}" th:classappend="${activo == 'catalogo'} ? 'activo'">
             <svg th:replace="~{fragmentos :: icono('catalogo')}"></svg> Catálogo</a>
         <th:block sec:authorize="hasRole('OPERADOR')">

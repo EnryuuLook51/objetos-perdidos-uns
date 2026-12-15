@@ -17,8 +17,12 @@
 
     <form class="barra-filtros" th:action="@{/catalogo}" method="get">
         <div class="campo-icono">
+            <svg th:replace="~{fragmentos :: icono('buscar')}"></svg>
+            <input type="search" name="q" th:value="${q}" placeholder="Buscar por descripción o código" aria-label="Buscar">
+        </div>
+        <div class="campo-icono campo-corto">
             <svg th:replace="~{fragmentos :: icono('lugar')}"></svg>
-            <input type="text" name="lugar" list="lugares" th:value="${lugarSel}" placeholder="Filtrar por lugar del hallazgo" aria-label="Lugar del hallazgo">
+            <input type="text" name="lugar" list="lugares" th:value="${lugarSel}" placeholder="Lugar del hallazgo" aria-label="Lugar del hallazgo">
             <datalist id="lugares"><option th:each="l : ${lugares}" th:value="${l}"></option></datalist>
         </div>
         <select name="categoria" aria-label="Categoría">
@@ -26,17 +30,17 @@
             <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.etiqueta}" th:selected="${c == categoriaSel}"></option>
         </select>
         <button type="submit" class="boton boton-secundario">Filtrar</button>
-        <a th:if="${categoriaSel != null or (lugarSel != null and !lugarSel.isBlank())}" class="enlace-suave" th:href="@{/catalogo}">Limpiar filtros</a>
+        <a th:if="${categoriaSel != null or (lugarSel != null and !lugarSel.isBlank()) or (q != null and !q.isBlank())}" class="enlace-suave" th:href="@{/catalogo}">Limpiar filtros</a>
         <span class="contador"><b th:text="${objetos.size()}">0</b> <span th:text="${objetos.size() == 1} ? 'disponible' : 'disponibles'">disponibles</span></span>
     </form>
 
     <div class="rejilla" th:if="${!objetos.isEmpty()}">
-        <article class="tarjeta" th:each="o : ${objetos}">
+        <article class="tarjeta tarjeta-clic" th:each="o : ${objetos}">
             <div class="tarjeta-cabecera">
                 <span class="cat-icono" th:classappend="'cat-' + ${o.categoria}"><svg th:replace="~{fragmentos :: icono(${o.categoria.name()})}"></svg></span>
                 <span class="etiqueta etiqueta-ok"><i></i><span th:text="${o.estado.etiqueta}">Disponible</span></span>
             </div>
-            <h3 th:text="${o.descripcion}">Descripción</h3>
+            <h3><a class="enlace-tarjeta" th:href="@{/objetos/{c}(c=${o.codigo})}" th:text="${o.descripcion}">Descripción</a></h3>
             <p class="tarjeta-cat" th:text="${o.categoria.etiqueta}">Categoría</p>
             <ul class="meta">
                 <li><svg th:replace="~{fragmentos :: icono('lugar')}"></svg><span th:text="${o.lugarHallazgo}"></span></li>
@@ -44,7 +48,7 @@
             </ul>
             <div class="tarjeta-pie">
                 <code th:text="${o.codigo}">OBJ</code>
-                <a sec:authorize="hasRole('OPERADOR')" class="enlace-accion" th:href="@{/atencion/objetos/{c}/devolucion(c=${o.codigo})}">
+                <a sec:authorize="hasRole('OPERADOR')" class="enlace-accion por-encima" th:href="@{/atencion/objetos/{c}/devolucion(c=${o.codigo})}">
                     Devolver <svg th:replace="~{fragmentos :: icono('flecha')}"></svg></a>
             </div>
         </article>

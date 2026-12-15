@@ -25,7 +25,7 @@ public class RegistroController {
 
     @GetMapping("/registro")
     public String formulario(@ModelAttribute("form") RegistroForm form, Authentication auth) {
-        return conSesion(auth) ? "redirect:/catalogo" : "registro";
+        return conSesion(auth) ? "redirect:/panel" : "registro";
     }
 
     @PostMapping("/registro")

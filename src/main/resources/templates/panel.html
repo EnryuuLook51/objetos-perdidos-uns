@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Panel')}"></head>
+<body class="app">
+<aside th:replace="~{fragmentos :: barra('panel')}"></aside>
+<main class="contenido">
+    <header class="encabezado">
+        <div>
+            <p class="miga">General / Panel</p>
+            <h1>Hola, <span sec:authentication="name">usuario</span></h1>
+            <p class="sub">Resumen de los objetos encontrados en el campus.</p>
+        </div>
+        <div class="encabezado-acciones">
+            <a class="boton boton-secundario" th:href="@{/catalogo}"><svg th:replace="~{fragmentos :: icono('buscar')}"></svg> Buscar objetos</a>
+            <a sec:authorize="hasRole('OPERADOR')" class="boton" th:href="@{/atencion/objetos/nuevo}"><svg th:replace="~{fragmentos :: icono('nuevo')}"></svg> Registrar objeto</a>
+        </div>
+    </header>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <section class="kpis">
+        <article class="kpi">
+            <span class="kpi-icono cat-ELECTRONICO"><svg th:replace="~{fragmentos :: icono('caja')}"></svg></span>
+            <p>Disponibles</p>
+            <b th:text="${e.disponibles}">0</b>
+            <small><span class="positivo" th:text="'+' + ${e.hallados7Dias}">+0</span> hallados en los últimos 7 días</small>
+        </article>
+        <article class="kpi">
+            <span class="kpi-icono cat-UTIL_ESCOLAR"><svg th:replace="~{fragmentos :: icono('devuelto')}"></svg></span>
+            <p>Devueltos a su dueño</p>
+            <b th:text="${e.devueltos}">0</b>
+            <small th:text="'de ' + ${e.total} + ' objetos registrados'">de 0</small>
+        </article>
+        <article class="kpi">
+            <span class="kpi-icono cat-LLAVES"><svg th:replace="~{fragmentos :: icono('porcentaje')}"></svg></span>
+            <p>Tasa de devolución</p>
+            <b th:text="${e.tasaDevolucion} + '%'">0%</b>
+            <div class="progreso"><i th:style="'width:' + ${e.tasaDevolucion} + '%'"></i></div>
+        </article>
+        <article class="kpi">
+            <span class="kpi-icono cat-DOCUMENTO"><svg th:replace="~{fragmentos :: icono('reloj')}"></svg></span>
+            <p>Tiempo medio hasta la devolución</p>
+            <b th:text="${e.diasPromedioDevolucion != null} ? ${#numbers.formatDecimal(e.diasPromedioDevolucion, 1, 'POINT', 1, 'COMMA')} + ' días' : '—'">—</b>
+            <small>desde el hallazgo hasta la entrega</small>
+        </article>
+    </section>
+
+    <section class="rejilla-panel">
+        <article class="panel">
+            <div class="panel-titulo"><h3>Objetos por categoría</h3><a th:href="@{/catalogo}">Ver catálogo</a></div>
+            <ul class="barras" th:if="${!e.porCategoria.isEmpty()}">
+                <li th:each="c : ${e.porCategoria}">
+                    <a th:href="@{/catalogo(categoria=${c.valor})}">
+                        <span class="cat-icono cat-chico" th:classappend="'cat-' + ${c.valor}"><svg th:replace="~{fragmentos :: icono(${c.valor.name()})}"></svg></span>
+                        <span class="barra-nombre" th:text="${c.valor.etiqueta}"></span>
+                        <span class="barra-pista"><i th:classappend="'fondo-' + ${c.valor}" th:style="'width:' + ${c.porcentaje} + '%'"></i></span>
+                        <b th:text="${c.cantidad}"></b>
+                    </a>
+                </li>
+            </ul>
+            <p class="tenue" th:if="${e.porCategoria.isEmpty()}">Sin datos todavía.</p>
+        </article>
+        <article class="panel">
+            <div class="panel-titulo"><h3>Lugares con más hallazgos</h3></div>
+            <ol class="ranking" th:if="${!e.porLugar.isEmpty()}">
+                <li th:each="l, i : ${e.porLugar}">
+                    <span class="ranking-num" th:text="${i.count}">1</span>
+                    <a th:href="@{/catalogo(lugar=${l.valor})}" th:text="${l.valor}"></a>
+                    <span class="barra-pista chica"><i th:style="'width:' + ${l.porcentaje} + '%'"></i></span>
+                    <b th:text="${l.cantidad}"></b>
+                </li>
+            </ol>
+            <p class="tenue" th:if="${e.porLugar.isEmpty()}">Sin datos todavía.</p>
+        </article>
+    </section>
+
+    <section class="rejilla-panel">
+        <article class="panel">
+            <div class="panel-titulo"><h3>Registrados recientemente</h3><a th:href="@{/catalogo}">Ver todos</a></div>
+            <ul class="lista" th:if="${!e.recientes.isEmpty()}">
+                <li th:each="o : ${e.recientes}">
+                    <span class="cat-icono cat-chico" th:classappend="'cat-' + ${o.categoria}"><svg th:replace="~{fragmentos :: icono(${o.categoria.name()})}"></svg></span>
+                    <span class="lista-texto">
+                        <a th:href="@{/objetos/{c}(c=${o.codigo})}" th:text="${o.descripcion}"></a>
+                        <small th:text="${o.lugarHallazgo} + ' · ' + ${#temporals.format(o.fechaHallazgo, 'dd MMM')}"></small>
+                    </span>
+                    <span class="etiqueta" th:classappend="${o.estaDisponible()} ? 'etiqueta-ok' : 'etiqueta-gris'"><i></i><span th:text="${o.estado.etiqueta}"></span></span>
+                </li>
+            </ul>
+            <p class="tenue" th:if="${e.recientes.isEmpty()}">Aún no hay objetos registrados.</p>
+        </article>
+        <article class="panel" sec:authorize="hasRole('OPERADOR')">
+            <div class="panel-titulo"><h3>Últimas devoluciones</h3><a th:href="@{/atencion/historial}">Ver historial</a></div>
+            <ul class="lista" th:if="${!e.ultimasDevoluciones.isEmpty()}">
+                <li th:each="d : ${e.ultimasDevoluciones}">
+                    <span class="avatar avatar-chico" th:text="${#strings.toUpperCase(#strings.substring(d.operador, 0, 1))}"></span>
+                    <span class="lista-texto">
+                        <a th:href="@{/objetos/{c}(c=${d.objeto.codigo})}" th:text="${d.objeto.descripcion}"></a>
+                        <small th:text="'Entregado a ' + ${d.codigoReceptor} + ' por ' + ${d.operador}"></small>
+                    </span>
+                    <span class="tenue chico" th:text="${#temporals.format(d.fechaEntrega, 'dd MMM')}"></span>
+                </li>
+            </ul>
+            <p class="tenue" th:if="${e.ultimasDevoluciones.isEmpty()}">Aún no hay devoluciones.</p>
+        </article>
+        <article class="panel panel-info" sec:authorize="!hasRole('OPERADOR')">
+            <div class="panel-titulo"><h3>¿Perdiste algo?</h3></div>
+            <ol class="pasos">
+                <li><b>Busca</b> tu objeto en el catálogo por descripción, categoría o lugar.</li>
+                <li><b>Anota</b> su código (por ejemplo OBJ-2026-0001).</li>
+                <li><b>Acércate</b> a la oficina de atención con tu carné universitario.</li>
+            </ol>
+            <a class="boton" th:href="@{/catalogo}">Ir al catálogo</a>
+        </article>
+    </section>
+</main>
+</body>
+</html>

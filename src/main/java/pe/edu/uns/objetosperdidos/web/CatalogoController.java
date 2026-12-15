@@ -3,7 +3,11 @@ package pe.edu.uns.objetosperdidos.web;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import pe.edu.uns.objetosperdidos.servicio.ObjetoNoEncontradoException;
+import pe.edu.uns.objetosperdidos.servicio.PanelServicio;
 import pe.edu.uns.objetosperdidos.dominio.Categoria;
 import pe.edu.uns.objetosperdidos.servicio.ObjetoServicio;
 
@@ -11,21 +15,43 @@ import pe.edu.uns.objetosperdidos.servicio.ObjetoServicio;
 public class CatalogoController {
 
     private final ObjetoServicio servicio;
+    private final PanelServicio panel;
 
-    public CatalogoController(ObjetoServicio servicio) {
+    public CatalogoController(ObjetoServicio servicio, PanelServicio panel) {
         this.servicio = servicio;
+        this.panel = panel;
     }
 
     @GetMapping("/")
     public String inicio() {
-        return "redirect:/catalogo";
+        return "redirect:/panel";
+    }
+
+    @GetMapping("/panel")
+    public String panel(Model model) {
+        model.addAttribute("e", panel.calcular());
+        return "panel";
+    }
+
+    @GetMapping("/objetos/{codigo}")
+    public String ficha(@PathVariable String codigo, Model model, RedirectAttributes redirect) {
+        try {
+            model.addAttribute("objeto", servicio.buscarPorCodigo(codigo));
+        } catch (ObjetoNoEncontradoException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+            return "redirect:/catalogo";
+        }
+        model.addAttribute("devolucion", servicio.devolucionDe(codigo).orElse(null));
+        return "objeto";
     }
 
     @GetMapping("/catalogo")
     public String catalogo(@RequestParam(required = false) Categoria categoria,
                            @RequestParam(required = false) String lugar,
+                           @RequestParam(required = false) String q,
                            Model model) {
-        model.addAttribute("objetos", servicio.catalogo(categoria, lugar));
+        model.addAttribute("objetos", servicio.catalogo(categoria, lugar, q));
+        model.addAttribute("q", q);
         model.addAttribute("categorias", Categoria.values());
         model.addAttribute("lugares", servicio.lugaresDisponibles());
         model.addAttribute("categoriaSel", categoria);

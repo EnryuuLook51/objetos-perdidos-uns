@@ -24,7 +24,7 @@ mvn clean package
 java -jar target/objetos-perdidos-uns-1.0.0.jar
 ```
 
-Abrir http://localhost:8080. La primera vez se cargan cinco objetos ficticios (OBJ-2026-0001 a OBJ-2026-0005).
+Abrir http://localhost:8080. La primera vez se cargan 16 objetos ficticios en distintos lugares del campus, 5 de ellos ya devueltos, para que el panel muestre indicadores.
 La base de datos queda en la carpeta `data/`. Para empezar desde cero, detener la aplicación y borrar `data/`.
 
 ## Cuentas ficticias del piloto
@@ -56,6 +56,8 @@ mvn test
 | P7 | PruebasMinimasTest | Sin sesión no se accede al registro |
 | P8 | PruebasMinimasTest | Sin sesión ninguna página es accesible: se redirige al ingreso |
 | P9 | PruebasMinimasTest | Registro de cuenta: perfil comunidad, contraseña cifrada, sin duplicados, ingreso correcto |
+| P10 | PruebasMinimasTest | Búsqueda en el catálogo por texto de la descripción o por código |
+| P11 | PruebasMinimasTest | Indicadores del panel y ficha del objeto con su actividad |
 
 ## Cómo se garantiza la devolución única
 

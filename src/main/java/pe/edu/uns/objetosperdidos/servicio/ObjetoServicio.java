@@ -38,8 +38,23 @@ public class ObjetoServicio {
     /** PB-03 y PB-04: catalogo publico, solo objetos disponibles, con filtros opcionales. */
     @Transactional(readOnly = true)
     public List<ObjetoEncontrado> catalogo(Categoria categoria, String lugar) {
-        String filtroLugar = (lugar == null || lugar.isBlank()) ? null : lugar.trim();
-        return objetos.buscar(EstadoObjeto.DISPONIBLE, categoria, filtroLugar);
+        return catalogo(categoria, lugar, null);
+    }
+
+    /** Catalogo con busqueda adicional por texto en la descripcion o el codigo. */
+    @Transactional(readOnly = true)
+    public List<ObjetoEncontrado> catalogo(Categoria categoria, String lugar, String texto) {
+        return objetos.buscar(EstadoObjeto.DISPONIBLE, categoria, limpiar(lugar), limpiar(texto));
+    }
+
+    /** Devolucion de un objeto, si existe (para la ficha del objeto). */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Devolucion> devolucionDe(String codigo) {
+        return devoluciones.findByObjetoCodigo(codigo);
+    }
+
+    private static String limpiar(String valor) {
+        return (valor == null || valor.isBlank()) ? null : valor.trim();
     }
 
     @Transactional(readOnly = true)
