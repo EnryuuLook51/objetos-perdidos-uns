@@ -54,6 +54,8 @@ mvn test
 | P5 | ReinicioTest | Tras reiniciar, el historial conserva la devolución y el objeto sigue fuera del catálogo |
 | P6 | PruebasMinimasTest | Segunda devolución secuencial rechazada |
 | P7 | PruebasMinimasTest | Sin sesión no se accede al registro |
+| P8 | PruebasMinimasTest | Sin sesión ninguna página es accesible: se redirige al ingreso |
+| P9 | PruebasMinimasTest | Registro de cuenta: perfil comunidad, contraseña cifrada, sin duplicados, ingreso correcto |
 
 ## Cómo se garantiza la devolución única
 
