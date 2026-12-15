@@ -36,7 +36,7 @@
         </table>
     </div>
     <div class="vacio" th:if="${reportes.isEmpty()}">
-        <svg th:replace="~{fragmentos :: icono('bandera')}"></svg>
+        <img class="vacio-img" th:src="@{/img/vacio-reportes.png}" width="160" height="160" alt="">
         <h3 th:text="${todos} ? 'No hay reportes de pérdida' : 'Aún no reportaste ninguna pérdida'"></h3>
         <p>Cuando alguien reporte un objeto perdido, el sistema buscará coincidencias con los objetos encontrados.</p>
         <a th:unless="${todos}" class="boton" th:href="@{/reportes/nuevo}">Reportar pérdida</a>

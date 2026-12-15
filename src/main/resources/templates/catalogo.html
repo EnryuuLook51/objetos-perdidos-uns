@@ -41,7 +41,7 @@
     <div class="rejilla" th:if="${!objetos.isEmpty()}">
         <article class="tarjeta tarjeta-clic" th:each="o : ${objetos}">
             <div class="tarjeta-cabecera">
-                <span class="cat-icono" th:classappend="'cat-' + ${o.categoria}"><svg th:replace="~{fragmentos :: icono(${o.categoria.name()})}"></svg></span>
+                <img class="cat-ilustracion" th:src="@{${o.categoria.imagen}}" width="72" height="72" alt="" loading="lazy">
                 <span class="etiquetas">
                     <span th:if="${o.diasEnCustodia <= 2}" class="etiqueta etiqueta-acento">Nuevo</span>
                     <span th:if="${o.diasEnCustodia >= diasAlerta}" class="etiqueta etiqueta-aviso" th:title="'Lleva ' + ${o.diasEnCustodia} + ' días sin ser reclamado'"><svg th:replace="~{fragmentos :: icono('reloj')}"></svg><span th:text="${o.diasEnCustodia} + ' días'"></span></span>
@@ -62,7 +62,7 @@
         </article>
     </div>
     <div class="vacio" th:if="${objetos.isEmpty()}">
-        <svg th:replace="~{fragmentos :: icono('buscar')}"></svg>
+        <img class="vacio-img" th:src="@{/img/vacio-busqueda.png}" width="160" height="160" alt="">
         <h3>Sin resultados</h3>
         <p>No hay objetos disponibles que coincidan con el filtro.</p>
         <a class="boton boton-secundario" th:href="@{/catalogo}">Ver todo el catálogo</a>

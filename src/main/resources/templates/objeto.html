@@ -17,7 +17,7 @@
     <div class="rejilla-ficha">
         <div class="columna">
             <article class="panel ficha-grande">
-                <span class="cat-icono cat-grande" th:classappend="'cat-' + ${objeto.categoria}"><svg th:replace="~{fragmentos :: icono(${objeto.categoria.name()})}"></svg></span>
+                <img class="cat-ilustracion cat-ilustracion-grande" th:src="@{${objeto.categoria.imagen}}" width="150" height="150" th:alt="${objeto.categoria.etiqueta}">
                 <dl class="datos">
                     <div><dt>Código</dt><dd><code th:text="${objeto.codigo}"></code></dd></div>
                     <div><dt>Estado</dt><dd><span class="etiqueta" th:classappend="${objeto.estaDisponible()} ? 'etiqueta-ok' : 'etiqueta-gris'"><i></i><span th:text="${objeto.estado.etiqueta}"></span></span></dd></div>

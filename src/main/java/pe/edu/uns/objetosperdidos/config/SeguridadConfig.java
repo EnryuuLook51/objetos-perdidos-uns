@@ -24,7 +24,7 @@ public class SeguridadConfig {
     SecurityFilterChain filtros(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/css/**", "/js/**", "/login", "/registro", "/error").permitAll()
+                .requestMatchers("/css/**", "/js/**", "/img/**", "/login", "/registro", "/error").permitAll()
                 .requestMatchers("/atencion/**").hasRole("OPERADOR")
                 .requestMatchers(AntPathRequestMatcher.antMatcher("/h2-console/**")).hasRole("OPERADOR")
                 .anyRequest().authenticated())

@@ -42,7 +42,7 @@
                     </li>
                 </ul>
                 <div class="vacio vacio-chico" th:if="${coincidencias.isEmpty()}">
-                    <svg th:replace="~{fragmentos :: icono('buscar')}"></svg>
+                    <img class="vacio-img vacio-img-chica" th:src="@{/img/vacio-busqueda.png}" width="110" height="110" alt="">
                     <p th:text="${reporte.estaAbierto()} ? 'Todavía no hay objetos parecidos. Esta lista se actualiza sola cuando el personal registra objetos nuevos.' : 'El reporte ya no está activo.'"></p>
                 </div>
             </article>

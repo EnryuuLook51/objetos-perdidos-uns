@@ -33,7 +33,7 @@
         </table>
     </div>
     <div class="vacio" th:if="${devoluciones.isEmpty()}">
-        <svg th:replace="~{fragmentos :: icono('historial')}"></svg>
+        <img class="vacio-img" th:src="@{/img/vacio-devoluciones.png}" width="160" height="160" alt="">
         <h3>Aún no hay devoluciones</h3>
         <p>Cuando registres una devolución aparecerá aquí.</p>
     </div>

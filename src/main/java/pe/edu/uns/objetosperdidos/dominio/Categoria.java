@@ -17,4 +17,9 @@ public enum Categoria {
     public String getEtiqueta() {
         return etiqueta;
     }
+
+    /** Ruta de la ilustracion de la categoria dentro de /static. */
+    public String getImagen() {
+        return "/img/cat-" + name().toLowerCase().replace('_', '-') + ".png";
+    }
 }

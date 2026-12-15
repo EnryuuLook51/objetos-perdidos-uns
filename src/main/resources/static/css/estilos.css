@@ -406,3 +406,13 @@ td code { margin-top: 4px; display: inline-block; }
 .columna .fichas-mini { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .lista-texto b { font-weight: 600; }
 @media (max-width: 900px) { .con-ayuda { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Ilustraciones ---------- */
+.cat-ilustracion { width: 72px; height: 72px; flex: none; display: block; transition: transform .25s; }
+.tarjeta:hover .cat-ilustracion { transform: rotate(-4deg) scale(1.05); }
+.cat-ilustracion-grande { width: 150px; height: 150px; }
+.vacio-img { width: 160px; height: 160px; }
+.vacio-img-chica { width: 110px; height: 110px; }
+.auth-ilustracion { max-width: 380px; margin: 0 auto; }
+.error-img { width: min(475px, 90vw); height: auto; margin-top: 16px; }
+.error-img + .error-codigo { margin-top: 0; font-size: clamp(56px, 8vw, 88px); }
