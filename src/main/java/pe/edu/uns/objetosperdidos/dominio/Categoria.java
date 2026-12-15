@@ -19,6 +19,11 @@ public enum Categoria {
     }
 
     /** Ruta de la ilustracion de la categoria dentro de /static. */
+    /** Version pequena de la ilustracion, para iconos de listas. */
+    public String getMini() {
+        return getImagen().replace("/img/", "/img/mini/");
+    }
+
     public String getImagen() {
         return "/img/cat-" + name().toLowerCase().replace('_', '-') + ".png";
     }

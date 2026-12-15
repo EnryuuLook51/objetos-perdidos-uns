@@ -48,6 +48,16 @@ public class Devolucion {
         this.registradoEn = momento;
     }
 
+    /** Iniciales del operador para el distintivo: "operador1" -> "O1", "maria" -> "MA". */
+    public String getIniciales() {
+        String letras = operador.replaceAll("[^A-Za-z]", "");
+        String digitos = operador.replaceAll("\\D", "");
+        String base = letras.isEmpty() ? operador : letras;
+        String ini = digitos.isEmpty() ? base.substring(0, Math.min(2, base.length()))
+                : base.substring(0, 1) + digitos.substring(Math.max(0, digitos.length() - 2));
+        return ini.toUpperCase();
+    }
+
     public ObjetoEncontrado getObjeto() { return objeto; }
     public String getCodigoReceptor() { return codigoReceptor; }
     public LocalDate getFechaEntrega() { return fechaEntrega; }

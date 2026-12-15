@@ -30,7 +30,7 @@
                     <span class="tenue chico">Misma categoría, halladas desde la fecha de pérdida</span></div>
                 <ul class="lista" th:if="${!coincidencias.isEmpty()}">
                     <li th:each="c : ${coincidencias}">
-                        <span class="cat-icono cat-chico" th:classappend="'cat-' + ${c.objeto.categoria}"><svg th:replace="~{fragmentos :: icono(${c.objeto.categoria.name()})}"></svg></span>
+                        <span class="cat-icono cat-chico" th:classappend="'cat-' + ${c.objeto.categoria}"><img th:src="@{${c.objeto.categoria.mini}}" alt="" width="64" height="64" loading="lazy"></span>
                         <span class="lista-texto">
                             <a th:href="@{/objetos/{o}(o=${c.objeto.codigo})}" th:text="${c.objeto.descripcion}"></a>
                             <small th:text="${c.objeto.codigo} + ' · ' + ${c.objeto.lugarHallazgo} + ' · ' + ${#temporals.format(c.objeto.fechaHallazgo, 'dd MMM')}"></small>

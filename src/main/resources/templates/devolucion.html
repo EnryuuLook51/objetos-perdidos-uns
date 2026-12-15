@@ -13,7 +13,7 @@
     </header>
     <div class="panel-angosto">
         <div class="panel ficha-objeto">
-            <span class="cat-icono" th:classappend="'cat-' + ${objeto.categoria}"><svg th:replace="~{fragmentos :: icono(${objeto.categoria.name()})}"></svg></span>
+            <span class="cat-icono" th:classappend="'cat-' + ${objeto.categoria}"><img th:src="@{${objeto.categoria.mini}}" alt="" width="64" height="64" loading="lazy"></span>
             <div>
                 <h3 th:text="${objeto.descripcion}"></h3>
                 <ul class="meta en-fila">

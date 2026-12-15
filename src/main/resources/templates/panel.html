@@ -113,7 +113,7 @@
             <ul class="barras-h" th:if="${!e.porCategoria.isEmpty()}">
                 <li th:each="c : ${e.porCategoria}">
                     <a th:href="@{/catalogo(categoria=${c.valor})}" th:attr="data-tip=${c.cantidad} + ' objetos · ' + ${c.valor.etiqueta}">
-                        <span class="cat-icono cat-chico" th:classappend="'cat-' + ${c.valor}"><svg th:replace="~{fragmentos :: icono(${c.valor.name()})}"></svg></span>
+                        <span class="cat-icono cat-chico" th:classappend="'cat-' + ${c.valor}"><img th:src="@{${c.valor.mini}}" alt="" width="64" height="64" loading="lazy"></span>
                         <span class="barra-nombre" th:text="${c.valor.etiqueta}"></span>
                         <span class="pista"><i th:style="'width:' + ${c.porcentaje} + '%'"></i><b th:text="${c.cantidad}"></b></span>
                     </a>
@@ -141,7 +141,7 @@
         </div>
         <div class="fichas-mini">
             <a th:each="o : ${enCustodiaLarga}" th:href="@{/objetos/{c}(c=${o.codigo})}" class="ficha-mini">
-                <span class="cat-icono cat-chico" th:classappend="'cat-' + ${o.categoria}"><svg th:replace="~{fragmentos :: icono(${o.categoria.name()})}"></svg></span>
+                <span class="cat-icono cat-chico" th:classappend="'cat-' + ${o.categoria}"><img th:src="@{${o.categoria.mini}}" alt="" width="64" height="64" loading="lazy"></span>
                 <span class="lista-texto"><b th:text="${o.descripcion}"></b><small th:text="${o.lugarHallazgo}"></small></span>
                 <span class="etiqueta etiqueta-aviso" th:text="${o.diasEnCustodia} + ' días'"></span>
             </a>
@@ -153,7 +153,7 @@
             <div class="panel-titulo"><h3>Registrados recientemente</h3><a th:href="@{/catalogo}">Ver todos</a></div>
             <ul class="lista" th:if="${!e.recientes.isEmpty()}">
                 <li th:each="o : ${e.recientes}">
-                    <span class="cat-icono cat-chico" th:classappend="'cat-' + ${o.categoria}"><svg th:replace="~{fragmentos :: icono(${o.categoria.name()})}"></svg></span>
+                    <span class="cat-icono cat-chico" th:classappend="'cat-' + ${o.categoria}"><img th:src="@{${o.categoria.mini}}" alt="" width="64" height="64" loading="lazy"></span>
                     <span class="lista-texto">
                         <a th:href="@{/objetos/{c}(c=${o.codigo})}" th:text="${o.descripcion}"></a>
                         <small th:text="${o.lugarHallazgo} + ' · ' + ${#temporals.format(o.fechaHallazgo, 'dd MMM')}"></small>
@@ -166,13 +166,23 @@
         <article class="panel" sec:authorize="hasRole('OPERADOR')">
             <div class="panel-titulo"><h3>Últimas devoluciones</h3><a th:href="@{/atencion/historial}">Ver historial</a></div>
             <ul class="lista" th:if="${!e.ultimasDevoluciones.isEmpty()}">
-                <li th:each="d : ${e.ultimasDevoluciones}">
-                    <span class="avatar avatar-chico" th:text="${#strings.toUpperCase(#strings.substring(d.operador, 0, 1))}"></span>
+                <li th:each="d : ${e.ultimasDevoluciones}" class="entrega">
+                    <span class="entrega-icono">
+                        <span class="cat-icono cat-chico" th:classappend="'cat-' + ${d.objeto.categoria}"><img th:src="@{${d.objeto.categoria.mini}}" alt="" width="64" height="64" loading="lazy"></span>
+                        <span class="entrega-check" aria-hidden="true"><svg th:replace="~{fragmentos :: icono('check')}"></svg></span>
+                    </span>
                     <span class="lista-texto">
                         <a th:href="@{/objetos/{c}(c=${d.objeto.codigo})}" th:text="${d.objeto.descripcion}"></a>
-                        <small th:text="'Entregado a ' + ${d.codigoReceptor} + ' por ' + ${d.operador}"></small>
+                        <small class="entrega-meta">
+                            <span>Entregado a</span>
+                            <code class="codigo-pill" th:text="${d.codigoReceptor}" title="Código del receptor"></code>
+                            <span class="operador-chip" th:classappend="'op-' + ${d.iniciales}" th:title="'Registrado por ' + ${d.operador}" th:text="${d.iniciales}"></span>
+                        </small>
                     </span>
-                    <span class="tenue chico" th:text="${#temporals.format(d.fechaEntrega, 'dd MMM')}"></span>
+                    <time class="fecha-cal" th:datetime="${d.fechaEntrega}">
+                        <b th:text="${#temporals.format(d.fechaEntrega, 'dd')}"></b>
+                        <span th:text="${#strings.replace(#temporals.format(d.fechaEntrega, 'MMM'), '.', '')}"></span>
+                    </time>
                 </li>
             </ul>
             <p class="tenue" th:if="${e.ultimasDevoluciones.isEmpty()}">Aún no hay devoluciones.</p>

@@ -22,7 +22,7 @@
             <tbody>
             <tr th:each="r : ${reportes}">
                 <td><b th:text="${r.descripcion}"></b><br><small class="tenue" th:text="${r.codigo} + ' · ' + ${r.lugarAproximado}"></small></td>
-                <td><span class="usuario-celda"><span class="cat-icono cat-chico" th:classappend="'cat-' + ${r.categoria}"><svg th:replace="~{fragmentos :: icono(${r.categoria.name()})}"></svg></span><span th:text="${r.categoria.etiqueta}"></span></span></td>
+                <td><span class="usuario-celda"><span class="cat-icono cat-chico" th:classappend="'cat-' + ${r.categoria}"><img th:src="@{${r.categoria.mini}}" alt="" width="64" height="64" loading="lazy"></span><span th:text="${r.categoria.etiqueta}"></span></span></td>
                 <td th:text="${#temporals.format(r.fechaPerdida, 'dd MMM yyyy')}"></td>
                 <td th:if="${todos}" th:text="${r.usuario}"></td>
                 <td><span class="etiqueta" th:classappend="${r.estado.name() == 'ABIERTO'} ? 'etiqueta-aviso' : (${r.estado.name() == 'RESUELTO'} ? 'etiqueta-ok' : 'etiqueta-gris')"><i></i><span th:text="${r.estado.etiqueta}"></span></span></td>

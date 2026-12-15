@@ -416,3 +416,32 @@ td code { margin-top: 4px; display: inline-block; }
 .auth-ilustracion { max-width: 380px; margin: 0 auto; }
 .error-img { width: min(475px, 90vw); height: auto; margin-top: 16px; }
 .error-img + .error-codigo { margin-top: 0; font-size: clamp(56px, 8vw, 88px); }
+
+/* ---------- Últimas devoluciones: actividad con icono, código y fecha calendario ---------- */
+.entrega-icono { position: relative; flex: none; }
+.entrega-check { position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center; width: 17px; height: 17px;
+    border-radius: 50%; background: #00b894; color: #fff; box-shadow: 0 0 0 2px #fff; }
+.entrega-check .icono { width: 10px; height: 10px; stroke-width: 3; }
+.entrega-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+.codigo-pill { font: 500 11.5px/1 ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    letter-spacing: .04em; padding: 3px 6px; border-radius: 6px; background: var(--hielo-2); color: var(--tinta-2);
+    border: 1px solid var(--hielo-3); font-variant-numeric: tabular-nums; }
+.operador-chip { display: inline-grid; place-items: center; min-width: 26px; height: 20px; padding: 0 6px; border-radius: 999px;
+    font: 700 10.5px/1 var(--titulo); letter-spacing: .06em; background: var(--tinta); color: #fff; flex: none; }
+.operador-chip.op-O2 { background: #257de0; }
+.fecha-cal { display: grid; justify-items: center; width: 42px; flex: none; border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--hielo-3); background: #fff; line-height: 1; }
+.fecha-cal span { order: -1; width: 100%; padding: 3px 0; background: var(--hielo-2); color: var(--texto-3);
+    font: 600 9.5px/1 var(--cuerpo, Inter, sans-serif); text-transform: uppercase; letter-spacing: .08em; text-align: center; }
+.fecha-cal b { padding: 4px 0 5px; font: 700 16px/1 var(--titulo); color: var(--tinta); font-variant-numeric: tabular-nums; }
+.usuario-celda .operador-chip { margin-right: 2px; }
+
+/* ---------- Iconos de categoria con las ilustraciones propias ---------- */
+.cat-icono { position: relative; overflow: visible; }
+.cat-icono:has(img) { background: none; }
+.cat-icono img { width: 112%; height: 112%; max-width: none; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(6, 34, 46, .14)); transition: transform .18s ease; }
+.barras-h a { grid-template-columns: 40px minmax(90px, 150px) minmax(0, 1fr); }
+@media (max-width: 560px) { .barras-h a { grid-template-columns: 40px minmax(0, 1fr); } }
+.cat-chico { width: 40px; height: 40px; border-radius: 12px; }
+a:hover .cat-icono img, li:hover .cat-icono img, tr:hover .cat-icono img { transform: rotate(-6deg) scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .cat-icono img { transition: none; } }

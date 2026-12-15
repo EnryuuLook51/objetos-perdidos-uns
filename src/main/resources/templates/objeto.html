@@ -35,7 +35,7 @@
                     <a th:href="@{/catalogo(categoria=${objeto.categoria})}">Ver todos</a></div>
                 <div class="fichas-mini">
                     <a th:each="o : ${parecidos}" th:href="@{/objetos/{c}(c=${o.codigo})}" class="ficha-mini">
-                        <span class="cat-icono cat-chico" th:classappend="'cat-' + ${o.categoria}"><svg th:replace="~{fragmentos :: icono(${o.categoria.name()})}"></svg></span>
+                        <span class="cat-icono cat-chico" th:classappend="'cat-' + ${o.categoria}"><img th:src="@{${o.categoria.mini}}" alt="" width="64" height="64" loading="lazy"></span>
                         <span class="lista-texto"><b th:text="${o.descripcion}"></b><small th:text="${o.lugarHallazgo} + ' · ' + ${#temporals.format(o.fechaHallazgo, 'dd MMM')}"></small></span>
                     </a>
                 </div>
