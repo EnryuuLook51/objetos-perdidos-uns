@@ -39,6 +39,14 @@ La base de datos queda en la carpeta `data/`. Para empezar desde cero, detener l
 Todo el sistema exige iniciar sesión. Cualquier persona puede crear su cuenta en `/registro`
 (perfil comunidad universitaria). Las cuentas se guardan en la tabla `usuario` con la contraseña cifrada con BCrypt.
 
+## Funciones principales
+
+- **Panel** con indicadores (disponibles, devueltos, tasa y tiempo medio de devolución), gráficos por categoría y lugar.
+- **Catálogo** en tarjetas con búsqueda por texto, filtros por categoría y lugar, y orden. Marca los objetos nuevos y los que llevan más de 21 días sin reclamar (`app.custodia.dias-alerta`).
+- **Ficha del objeto** con línea de tiempo: hallazgo, registro y devolución.
+- **Reportes de pérdida**: la comunidad reporta lo que perdió y el sistema sugiere objetos parecidos con un puntaje de coincidencia.
+- **Atención**: registrar objetos y devoluciones, historial exportable a CSV, seguimiento de reportes.
+
 ## Ejecutar las pruebas
 
 ```bash
@@ -59,6 +67,8 @@ mvn test
 | P10 | PruebasMinimasTest | Búsqueda en el catálogo por texto de la descripción o por código |
 | P11 | PruebasMinimasTest | Indicadores del panel y ficha del objeto con su actividad |
 | P12 | PruebasMinimasTest | Reporte de pérdida: coincidencias automáticas y privacidad del reporte |
+| P13 | PruebasMinimasTest | Exportación del historial a CSV (solo personal, fórmulas neutralizadas) |
+| P14 | PruebasMinimasTest | Orden del catálogo, marca de custodia larga y alerta en el panel |
 
 ## Cómo se garantiza la devolución única
 

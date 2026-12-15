@@ -10,7 +10,10 @@
             <h1>Historial de devoluciones</h1>
             <p class="sub">Solo visible para el personal de atención. Se conserva al reiniciar la aplicación.</p>
         </div>
+        <div class="encabezado-acciones">
+        <a class="boton boton-secundario" th:href="@{/atencion/historial.csv}" th:if="${!devoluciones.isEmpty()}"><svg th:replace="~{fragmentos :: icono('descargar')}"></svg> Exportar a Excel (CSV)</a>
         <span class="contador"><b th:text="${devoluciones.size()}">0</b> <span th:text="${devoluciones.size() == 1} ? 'registrada' : 'registradas'">registradas</span></span>
+        </div>
     </header>
     <div th:replace="~{fragmentos :: mensajes}"></div>
     <div class="tabla-envoltura" th:if="${!devoluciones.isEmpty()}">

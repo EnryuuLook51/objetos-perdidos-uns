@@ -59,6 +59,11 @@ public class ObjetoEncontrado {
         this.estado = EstadoObjeto.DISPONIBLE;
     }
 
+    /** Dias transcurridos desde el hallazgo (para la politica de custodia). */
+    public long getDiasEnCustodia() {
+        return java.time.temporal.ChronoUnit.DAYS.between(fechaHallazgo, LocalDate.now());
+    }
+
     public boolean estaDisponible() {
         return estado == EstadoObjeto.DISPONIBLE;
     }

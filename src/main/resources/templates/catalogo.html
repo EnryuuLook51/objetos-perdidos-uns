@@ -29,6 +29,11 @@
             <option value="">Todas las categorías</option>
             <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.etiqueta}" th:selected="${c == categoriaSel}"></option>
         </select>
+        <select name="orden" aria-label="Ordenar" class="auto-enviar">
+            <option value="recientes" th:selected="${orden == 'recientes'}">Más recientes</option>
+            <option value="antiguos" th:selected="${orden == 'antiguos'}">Más antiguos</option>
+            <option value="categoria" th:selected="${orden == 'categoria'}">Por categoría</option>
+        </select>
         <button type="submit" class="boton boton-secundario">Filtrar</button>
         <a th:if="${categoriaSel != null or (lugarSel != null and !lugarSel.isBlank()) or (q != null and !q.isBlank())}" class="enlace-suave" th:href="@{/catalogo}">Limpiar filtros</a>
         <span class="contador"><b th:text="${objetos.size()}">0</b> <span th:text="${objetos.size() == 1} ? 'disponible' : 'disponibles'">disponibles</span></span>
@@ -38,7 +43,11 @@
         <article class="tarjeta tarjeta-clic" th:each="o : ${objetos}">
             <div class="tarjeta-cabecera">
                 <span class="cat-icono" th:classappend="'cat-' + ${o.categoria}"><svg th:replace="~{fragmentos :: icono(${o.categoria.name()})}"></svg></span>
-                <span class="etiqueta etiqueta-ok"><i></i><span th:text="${o.estado.etiqueta}">Disponible</span></span>
+                <span class="etiquetas">
+                    <span th:if="${o.diasEnCustodia <= 2}" class="etiqueta etiqueta-acento">Nuevo</span>
+                    <span th:if="${o.diasEnCustodia >= diasAlerta}" class="etiqueta etiqueta-aviso" th:title="'Lleva ' + ${o.diasEnCustodia} + ' días sin ser reclamado'"><svg th:replace="~{fragmentos :: icono('reloj')}"></svg><span th:text="${o.diasEnCustodia} + ' días'"></span></span>
+                    <span th:if="${o.diasEnCustodia < diasAlerta}" class="etiqueta etiqueta-ok"><i></i><span th:text="${o.estado.etiqueta}">Disponible</span></span>
+                </span>
             </div>
             <h3><a class="enlace-tarjeta" th:href="@{/objetos/{c}(c=${o.codigo})}" th:text="${o.descripcion}">Descripción</a></h3>
             <p class="tarjeta-cat" th:text="${o.categoria.etiqueta}">Categoría</p>

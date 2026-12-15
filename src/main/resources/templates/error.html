@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head(${status == 404} ? 'Página no encontrada' : 'Error')}"></head>
+<body class="pagina-error">
+<main class="error-caja">
+    <span th:replace="~{fragmentos :: logo}"></span>
+    <p class="error-codigo" th:text="${status}">404</p>
+    <h1 th:text="${status == 404} ? 'No encontramos esta página' : 'Algo salió mal'">Error</h1>
+    <p class="sub" th:text="${status == 404} ? 'Puede que el enlace esté mal escrito o que la página ya no exista.' : 'Ocurrió un problema inesperado. Intenta de nuevo en unos segundos.'"></p>
+    <div class="encabezado-acciones">
+        <a class="boton" th:href="@{/panel}">Ir al panel</a>
+        <a class="boton boton-secundario" th:href="@{/catalogo}">Ver catálogo</a>
+    </div>
+</main>
+</body>
+</html>

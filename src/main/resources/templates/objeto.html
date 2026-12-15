@@ -25,7 +25,9 @@
                     <div><dt>Fecha del hallazgo</dt><dd th:text="${#temporals.format(objeto.fechaHallazgo, 'dd MMMM yyyy')}"></dd></div>
                     <div><dt>Categoría</dt><dd th:text="${objeto.categoria.etiqueta}"></dd></div>
                     <div><dt>Días en custodia</dt>
-                        <dd th:text="${devolucion == null} ? ${T(java.time.temporal.ChronoUnit).DAYS.between(objeto.fechaHallazgo, T(java.time.LocalDate).now())} + ' días' : 'Ya entregado'"></dd></div>
+                        <dd th:if="${devolucion != null}">Ya entregado</dd>
+                        <dd th:if="${devolucion == null}"><span th:text="${objeto.diasEnCustodia} + ' días'"></span>
+                            <span th:if="${objeto.diasEnCustodia >= diasAlerta}" class="etiqueta etiqueta-aviso">Sin reclamar</span></dd></div>
                 </dl>
             </article>
             <article class="panel panel-info" th:if="${objeto.estaDisponible()}" sec:authorize="!hasRole('OPERADOR')">

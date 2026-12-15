@@ -44,6 +44,7 @@ public class DatosPrueba implements CommandLineRunner {
         LocalDate hoy = LocalDate.now();
         try {
             como("operador1");
+            objeto("Polo deportivo azul de la selección de fútbol", Categoria.ROPA, 34, "Estadio universitario");
             String calculadora = objeto("Calculadora científica Casio fx-991 gris", Categoria.ELECTRONICO, 26, "Biblioteca central");
             String dni = objeto("DNI dentro de funda transparente", Categoria.DOCUMENTO, 24, "Comedor universitario");
             objeto("Paraguas negro plegable", Categoria.OTRO, 21, "Pabellón de Ingeniería");

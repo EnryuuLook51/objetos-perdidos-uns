@@ -80,6 +80,20 @@
         </article>
     </section>
 
+    <article class="panel alerta-custodia" sec:authorize="hasRole('OPERADOR')" th:if="${!enCustodiaLarga.isEmpty()}">
+        <div class="panel-titulo">
+            <h3><svg th:replace="~{fragmentos :: icono('reloj')}"></svg> Sin reclamar hace más de <span th:text="${diasAlerta}"></span> días</h3>
+            <span class="tenue chico">Considera difundirlos o aplicar la política de custodia</span>
+        </div>
+        <div class="fichas-mini">
+            <a th:each="o : ${enCustodiaLarga}" th:href="@{/objetos/{c}(c=${o.codigo})}" class="ficha-mini">
+                <span class="cat-icono cat-chico" th:classappend="'cat-' + ${o.categoria}"><svg th:replace="~{fragmentos :: icono(${o.categoria.name()})}"></svg></span>
+                <span class="lista-texto"><b th:text="${o.descripcion}"></b><small th:text="${o.lugarHallazgo}"></small></span>
+                <span class="etiqueta etiqueta-aviso" th:text="${o.diasEnCustodia} + ' días'"></span>
+            </a>
+        </div>
+    </article>
+
     <section class="rejilla-panel">
         <article class="panel">
             <div class="panel-titulo"><h3>Registrados recientemente</h3><a th:href="@{/catalogo}">Ver todos</a></div>

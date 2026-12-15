@@ -1,7 +1,14 @@
 package pe.edu.uns.objetosperdidos.web;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import pe.edu.uns.objetosperdidos.dominio.Devolucion;
+
+import java.nio.charset.StandardCharsets;
+import java.time.format.DateTimeFormatter;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -72,6 +79,33 @@ public class AtencionController {
     public String historial(Model model) {
         model.addAttribute("devoluciones", servicio.historial());
         return "historial";
+    }
+
+    /** Exporta el historial de devoluciones a CSV (se abre directamente en Excel). */
+    @GetMapping(value = "/historial.csv")
+    public ResponseEntity<byte[]> historialCsv() {
+        DateTimeFormatter fecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter fechaHora = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        StringBuilder csv = new StringBuilder("\uFEFFCódigo;Descripción;Categoría;Lugar del hallazgo;Fecha del hallazgo;Receptor;Fecha de entrega;Operador;Registrado\r\n");
+        for (Devolucion d : servicio.historial()) {
+            ObjetoEncontrado o = d.getObjeto();
+            csv.append(String.join(";", celda(o.getCodigo()), celda(o.getDescripcion()), celda(o.getCategoria().getEtiqueta()),
+                    celda(o.getLugarHallazgo()), o.getFechaHallazgo().format(fecha), celda(d.getCodigoReceptor()),
+                    d.getFechaEntrega().format(fecha), celda(d.getOperador()), d.getRegistradoEn().format(fechaHora))).append("\r\n");
+        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"historial-devoluciones.csv\"")
+                .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+                .body(csv.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** Entrecomilla el valor y neutraliza formulas (=, +, -, @) para que Excel no las ejecute. */
+    private static String celda(String valor) {
+        String v = valor == null ? "" : valor;
+        if (!v.isEmpty() && "=+-@".indexOf(v.charAt(0)) >= 0) {
+            v = "'" + v;
+        }
+        return "\"" + v.replace("\"", "\"\"") + "\"";
     }
 
     @ExceptionHandler(ObjetoNoEncontradoException.class)

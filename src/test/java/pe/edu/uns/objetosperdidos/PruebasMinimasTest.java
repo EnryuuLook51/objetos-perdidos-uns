@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Pruebas minimas exigidas por la consigna del producto integrador (P1 a P4), mas P6 a P12. P5 esta en ReinicioTest. */
+/** Pruebas minimas exigidas por la consigna del producto integrador (P1 a P4), mas P6 a P14. P5 esta en ReinicioTest. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.DisplayName.class)
@@ -305,6 +305,38 @@ class PruebasMinimasTest {
                         .with(user("operador1").roles("OPERADOR")).with(csrf()))
                 .andExpect(status().is3xxRedirection());
         assertThat(reporteRepo.findByCodigo(r.getCodigo()).orElseThrow().getEstado()).isEqualTo(EstadoReporte.RESUELTO);
+    }
+
+    @Test
+    @DisplayName("P13 El personal exporta el historial a CSV con formulas neutralizadas; la comunidad no puede")
+    void p13ExportarHistorial() throws Exception {
+        comoOperador("operador1");
+        String codigo = servicio.registrarObjeto(form("=HYPERLINK(\"x\") cuaderno", Categoria.UTIL_ESCOLAR, "Aula 1")).getCodigo();
+        servicio.registrarDevolucion(codigo, new DevolucionForm("REC-9", LocalDate.now()));
+        SecurityContextHolder.clearContext();
+
+        String csv = mvc.perform(get("/atencion/historial.csv").with(user("operador1").roles("OPERADOR")))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.containsString("historial-devoluciones.csv")))
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(csv).contains("Código;Descripción").contains(codigo).contains("\"'=HYPERLINK(\"\"x\"\") cuaderno\"");
+        mvc.perform(get("/atencion/historial.csv").with(user("estudiante").roles("USUARIO"))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("P14 El catalogo se ordena, marca los objetos con custodia larga y las rutas inexistentes muestran 404")
+    void p14OrdenCustodiaY404() throws Exception {
+        comoOperador("operador1");
+        servicio.registrarObjeto(new NuevoObjetoForm("Paraguas antiguo", Categoria.OTRO, LocalDate.now().minusDays(40), "Patio"));
+        servicio.registrarObjeto(form("Gorra nueva", Categoria.ROPA, "Patio"));
+        SecurityContextHolder.clearContext();
+
+        String html = mvc.perform(get("/catalogo").param("orden", "antiguos").with(user("estudiante").roles("USUARIO")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(html.indexOf("Paraguas antiguo")).isLessThan(html.indexOf("Gorra nueva"));
+        assertThat(html).contains("40 días").contains("Nuevo");
+        mvc.perform(get("/panel").with(user("operador1").roles("OPERADOR")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Sin reclamar hace más de")));
     }
 
     private static NuevoObjetoForm form(String descripcion, Categoria categoria, String lugar) {

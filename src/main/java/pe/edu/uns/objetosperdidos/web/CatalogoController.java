@@ -1,6 +1,12 @@
 package pe.edu.uns.objetosperdidos.web;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
+import pe.edu.uns.objetosperdidos.dominio.ObjetoEncontrado;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,11 +24,14 @@ public class CatalogoController {
     private final ObjetoServicio servicio;
     private final PanelServicio panel;
     private final ReporteServicio reportes;
+    private final int diasAlerta;
 
-    public CatalogoController(ObjetoServicio servicio, PanelServicio panel, ReporteServicio reportes) {
+    public CatalogoController(ObjetoServicio servicio, PanelServicio panel, ReporteServicio reportes,
+                              @Value("${app.custodia.dias-alerta:21}") int diasAlerta) {
         this.servicio = servicio;
         this.panel = panel;
         this.reportes = reportes;
+        this.diasAlerta = diasAlerta;
     }
 
     @GetMapping("/")
@@ -33,6 +42,10 @@ public class CatalogoController {
     @GetMapping("/panel")
     public String panel(Model model) {
         model.addAttribute("e", panel.calcular());
+        model.addAttribute("diasAlerta", diasAlerta);
+        model.addAttribute("enCustodiaLarga", servicio.catalogo(null, null).stream()
+                .filter(o -> o.getDiasEnCustodia() >= diasAlerta)
+                .sorted(Comparator.comparing(ObjetoEncontrado::getFechaHallazgo)).toList());
         var mios = reportes.misReportes().stream().filter(r -> r.estaAbierto()).toList();
         model.addAttribute("misReportes", mios);
         model.addAttribute("coincidenciasMias", reportes.conteoCoincidencias(mios).values().stream().mapToInt(Integer::intValue).sum());
@@ -48,6 +61,7 @@ public class CatalogoController {
             return "redirect:/catalogo";
         }
         model.addAttribute("devolucion", servicio.devolucionDe(codigo).orElse(null));
+        model.addAttribute("diasAlerta", diasAlerta);
         return "objeto";
     }
 
@@ -55,8 +69,17 @@ public class CatalogoController {
     public String catalogo(@RequestParam(required = false) Categoria categoria,
                            @RequestParam(required = false) String lugar,
                            @RequestParam(required = false) String q,
+                           @RequestParam(defaultValue = "recientes") String orden,
                            Model model) {
-        model.addAttribute("objetos", servicio.catalogo(categoria, lugar, q));
+        List<ObjetoEncontrado> lista = new ArrayList<>(servicio.catalogo(categoria, lugar, q));
+        switch (orden) {
+            case "antiguos" -> lista.sort(Comparator.comparing(ObjetoEncontrado::getFechaHallazgo).thenComparing(ObjetoEncontrado::getCodigo));
+            case "categoria" -> lista.sort(Comparator.comparing((ObjetoEncontrado o) -> o.getCategoria().getEtiqueta()).thenComparing(ObjetoEncontrado::getFechaHallazgo, Comparator.reverseOrder()));
+            default -> orden = "recientes";
+        }
+        model.addAttribute("objetos", lista);
+        model.addAttribute("orden", orden);
+        model.addAttribute("diasAlerta", diasAlerta);
         model.addAttribute("q", q);
         model.addAttribute("categorias", Categoria.values());
         model.addAttribute("lugares", servicio.lugaresDisponibles());
