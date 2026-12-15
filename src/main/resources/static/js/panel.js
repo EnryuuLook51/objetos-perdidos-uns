@@ -64,8 +64,10 @@
                 el('line', { x1: m.i, x2: ancho - m.d + 8, y1: y(v), y2: y(v), class: 'rejilla-linea' }, svg);
                 el('text', { x: m.i - 8, y: y(v) + 4, class: 'eje', 'text-anchor': 'end' }, svg).textContent = v;
             }
+            const separacion = datos.length > 1 ? (ancho - m.i - m.d) / (datos.length - 1) : ancho;
+            const cada = Math.max(1, Math.ceil(56 / separacion));
             datos.forEach((d, i) => {
-                if (datos.length > 6 && i % 2 === 1 && i !== datos.length - 1) return;
+                if ((datos.length - 1 - i) % cada !== 0) return;
                 el('text', { x: x(i), y: alto - 8, class: 'eje', 'text-anchor': 'middle' }, svg).textContent = d.semana;
             });
 

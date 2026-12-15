@@ -8,7 +8,7 @@
         <div>
             <p class="miga">General / Catálogo</p>
             <h1>Objetos encontrados</h1>
-            <p class="sub">Si reconoces un objeto, acércate a la oficina de atención con tu código universitario.</p>
+            <p class="sub"><b class="cifra-linea" th:text="${objetos.size()}">0</b> <span th:text="${objetos.size() == 1} ? 'objeto disponible' : 'objetos disponibles'"></span>. Si reconoces uno, acércate a la oficina de atención con tu carné.</p>
         </div>
         <a sec:authorize="hasRole('OPERADOR')" class="boton" th:href="@{/atencion/objetos/nuevo}">
             <svg th:replace="~{fragmentos :: icono('nuevo')}"></svg> Registrar objeto</a>
@@ -18,11 +18,11 @@
     <form class="barra-filtros" th:action="@{/catalogo}" method="get">
         <div class="campo-icono">
             <svg th:replace="~{fragmentos :: icono('buscar')}"></svg>
-            <input type="search" name="q" th:value="${q}" placeholder="Buscar por descripción o código" aria-label="Buscar">
+            <input type="search" name="q" th:value="${q}" placeholder="Buscar descripción o código" aria-label="Buscar">
         </div>
         <div class="campo-icono campo-corto">
             <svg th:replace="~{fragmentos :: icono('lugar')}"></svg>
-            <input type="text" name="lugar" list="lugares" th:value="${lugarSel}" placeholder="Lugar del hallazgo" aria-label="Lugar del hallazgo">
+            <input type="text" name="lugar" list="lugares" th:value="${lugarSel}" placeholder="Lugar" aria-label="Lugar del hallazgo">
             <datalist id="lugares"><option th:each="l : ${lugares}" th:value="${l}"></option></datalist>
         </div>
         <select name="categoria" aria-label="Categoría">
@@ -36,7 +36,6 @@
         </select>
         <button type="submit" class="boton boton-secundario">Filtrar</button>
         <a th:if="${categoriaSel != null or (lugarSel != null and !lugarSel.isBlank()) or (q != null and !q.isBlank())}" class="enlace-suave" th:href="@{/catalogo}">Limpiar filtros</a>
-        <span class="contador"><b th:text="${objetos.size()}">0</b> <span th:text="${objetos.size() == 1} ? 'disponible' : 'disponibles'">disponibles</span></span>
     </form>
 
     <div class="rejilla" th:if="${!objetos.isEmpty()}">

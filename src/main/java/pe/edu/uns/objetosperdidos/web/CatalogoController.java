@@ -80,6 +80,9 @@ public class CatalogoController {
         }
         model.addAttribute("devolucion", servicio.devolucionDe(codigo).orElse(null));
         model.addAttribute("diasAlerta", diasAlerta);
+        ObjetoEncontrado actual = (ObjetoEncontrado) model.getAttribute("objeto");
+        model.addAttribute("parecidos", servicio.catalogo(actual.getCategoria(), null).stream()
+                .filter(o -> !o.getCodigo().equals(codigo)).limit(4).toList());
         return "objeto";
     }
 

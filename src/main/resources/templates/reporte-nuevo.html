@@ -11,7 +11,8 @@
             <p class="sub">Cuanto más detalle des, mejor funcionan las coincidencias automáticas.</p>
         </div>
     </header>
-    <form th:action="@{/reportes}" th:object="${form}" method="post" class="panel campos panel-angosto">
+    <div class="con-ayuda">
+    <form th:action="@{/reportes}" th:object="${form}" method="post" class="panel campos">
         <label>¿Qué perdiste?
             <input type="text" th:field="*{descripcion}" maxlength="150" placeholder="Ej. Mochila negra Totto con un cuaderno de cálculo">
             <small class="err" th:errors="*{descripcion}"></small>
@@ -42,6 +43,11 @@
             <button type="submit" class="boton">Crear reporte</button>
         </div>
     </form>
+        <aside class="panel panel-info ayuda">
+            <h3>Cómo funcionan las coincidencias</h3>
+            <ol class="pasos"><li>Comparamos tu reporte con los objetos de la misma categoría hallados desde ese día.</li><li>Las palabras en común y el lugar suben el puntaje.</li><li>Si aparece un objeto parecido lo verás en tu panel y en este reporte.</li></ol>
+        </aside>
+    </div>
 </main>
 </body>
 </html>

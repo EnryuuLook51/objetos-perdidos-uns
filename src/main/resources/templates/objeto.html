@@ -30,6 +30,16 @@
                             <span th:if="${objeto.diasEnCustodia >= diasAlerta}" class="etiqueta etiqueta-aviso">Sin reclamar</span></dd></div>
                 </dl>
             </article>
+            <article class="panel" th:if="${!parecidos.isEmpty()}">
+                <div class="panel-titulo"><h3 th:text="'Otros objetos de ' + ${#strings.toLowerCase(objeto.categoria.etiqueta)} + ' disponibles'"></h3>
+                    <a th:href="@{/catalogo(categoria=${objeto.categoria})}">Ver todos</a></div>
+                <div class="fichas-mini">
+                    <a th:each="o : ${parecidos}" th:href="@{/objetos/{c}(c=${o.codigo})}" class="ficha-mini">
+                        <span class="cat-icono cat-chico" th:classappend="'cat-' + ${o.categoria}"><svg th:replace="~{fragmentos :: icono(${o.categoria.name()})}"></svg></span>
+                        <span class="lista-texto"><b th:text="${o.descripcion}"></b><small th:text="${o.lugarHallazgo} + ' · ' + ${#temporals.format(o.fechaHallazgo, 'dd MMM')}"></small></span>
+                    </a>
+                </div>
+            </article>
             <article class="panel panel-info" th:if="${objeto.estaDisponible()}" sec:authorize="!hasRole('OPERADOR')">
                 <div class="panel-titulo"><h3>¿Es tuyo?</h3></div>
                 <ol class="pasos">
