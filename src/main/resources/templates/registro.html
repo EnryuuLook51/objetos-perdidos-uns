@@ -1,32 +1,36 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos :: head('Crear cuenta')}"></head>
-<body>
-<header th:replace="~{fragmentos :: cabecera}"></header>
-<main class="angosto">
-    <h1>Crear cuenta</h1>
-    <p class="sub">Para estudiantes, docentes y personal de la UNS. Las cuentas nuevas pueden consultar el catálogo.</p>
-    <form th:action="@{/registro}" th:object="${form}" method="post" class="formulario">
-        <label>Nombre completo
-            <input type="text" th:field="*{nombreCompleto}" maxlength="100" autocomplete="name" required>
-            <small class="err" th:errors="*{nombreCompleto}"></small>
-        </label>
-        <label>Nombre de usuario
-            <input type="text" th:field="*{nombreUsuario}" maxlength="30" autocomplete="username" required>
-            <small class="err" th:errors="*{nombreUsuario}"></small>
-        </label>
-        <label>Contraseña
-            <input type="password" th:field="*{clave}" maxlength="72" autocomplete="new-password" required>
-            <small class="err" th:errors="*{clave}"></small>
-        </label>
-        <label>Repetir contraseña
-            <input type="password" th:field="*{confirmacion}" maxlength="72" autocomplete="new-password" required>
-            <small class="err" th:errors="*{confirmacion}"></small>
-            <small class="err" th:errors="*{confirmacionValida}"></small>
-        </label>
-        <button type="submit">Crear cuenta</button>
-    </form>
-    <p class="sub">¿Ya tiene cuenta? <a th:href="@{/login}">Ingrese aquí</a>.</p>
+<body class="auth">
+<section th:replace="~{fragmentos :: panel-marca}"></section>
+<main class="auth-contenido">
+    <div class="auth-caja">
+        <h1>Crea tu cuenta</h1>
+        <p class="sub">Para estudiantes, docentes y personal de la UNS.</p>
+        <form th:action="@{/registro}" th:object="${form}" method="post" class="campos">
+            <label>Nombre completo
+                <input type="text" th:field="*{nombreCompleto}" maxlength="100" autocomplete="name" placeholder="Ana Torres" required>
+                <small class="err" th:errors="*{nombreCompleto}"></small>
+            </label>
+            <label>Nombre de usuario
+                <input type="text" th:field="*{nombreUsuario}" maxlength="30" autocomplete="username" placeholder="ana.torres" required>
+                <small class="err" th:errors="*{nombreUsuario}"></small>
+            </label>
+            <div class="fila">
+                <label>Contraseña
+                    <input type="password" th:field="*{clave}" maxlength="72" autocomplete="new-password" placeholder="Mínimo 8" required>
+                    <small class="err" th:errors="*{clave}"></small>
+                </label>
+                <label>Repetir contraseña
+                    <input type="password" th:field="*{confirmacion}" maxlength="72" autocomplete="new-password" required>
+                    <small class="err" th:errors="*{confirmacion}"></small>
+                    <small class="err" th:errors="*{confirmacionValida}"></small>
+                </label>
+            </div>
+            <button type="submit" class="boton boton-bloque">Crear cuenta</button>
+        </form>
+        <p class="auth-pie">¿Ya tienes cuenta? <a th:href="@{/login}">Ingresar</a></p>
+    </div>
 </main>
 </body>
 </html>

@@ -1,28 +1,39 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos :: head('Historial')}"></head>
-<body>
-<header th:replace="~{fragmentos :: cabecera}"></header>
-<main>
-    <h1>Historial de devoluciones</h1>
-    <p class="sub">Solo visible para el personal de atención. Se conserva al reiniciar la aplicación.</p>
+<body class="app">
+<aside th:replace="~{fragmentos :: barra('historial')}"></aside>
+<main class="contenido">
+    <header class="encabezado">
+        <div>
+            <p class="miga">Atención / Historial</p>
+            <h1>Historial de devoluciones</h1>
+            <p class="sub">Solo visible para el personal de atención. Se conserva al reiniciar la aplicación.</p>
+        </div>
+        <span class="contador"><b th:text="${devoluciones.size()}">0</b> <span th:text="${devoluciones.size() == 1} ? 'registrada' : 'registradas'">registradas</span></span>
+    </header>
     <div th:replace="~{fragmentos :: mensajes}"></div>
-    <table th:if="${!devoluciones.isEmpty()}">
-        <thead>
-        <tr><th>Objeto</th><th>Descripción</th><th>Receptor</th><th>Fecha de entrega</th><th>Operador</th><th>Registrado</th></tr>
-        </thead>
-        <tbody>
-        <tr th:each="d : ${devoluciones}">
-            <td class="codigo" th:text="${d.objeto.codigo}"></td>
-            <td th:text="${d.objeto.descripcion}"></td>
-            <td th:text="${d.codigoReceptor}"></td>
-            <td th:text="${#temporals.format(d.fechaEntrega, 'dd/MM/yyyy')}"></td>
-            <td th:text="${d.operador}"></td>
-            <td th:text="${#temporals.format(d.registradoEn, 'dd/MM/yyyy HH:mm')}"></td>
-        </tr>
-        </tbody>
-    </table>
-    <p class="vacio" th:if="${devoluciones.isEmpty()}">Aún no hay devoluciones registradas.</p>
+    <div class="tabla-envoltura" th:if="${!devoluciones.isEmpty()}">
+        <table>
+            <thead>
+            <tr><th>Objeto</th><th>Receptor</th><th>Fecha de entrega</th><th>Operador</th><th>Registrado</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="d : ${devoluciones}">
+                <td><b th:text="${d.objeto.descripcion}"></b><br><code th:text="${d.objeto.codigo}"></code></td>
+                <td th:text="${d.codigoReceptor}"></td>
+                <td th:text="${#temporals.format(d.fechaEntrega, 'dd MMM yyyy')}"></td>
+                <td><span class="usuario-celda"><span class="avatar avatar-chico" th:text="${#strings.toUpperCase(#strings.substring(d.operador, 0, 1))}"></span><span th:text="${d.operador}"></span></span></td>
+                <td class="tenue" th:text="${#temporals.format(d.registradoEn, 'dd/MM/yyyy HH:mm')}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="vacio" th:if="${devoluciones.isEmpty()}">
+        <svg th:replace="~{fragmentos :: icono('historial')}"></svg>
+        <h3>Aún no hay devoluciones</h3>
+        <p>Cuando registres una devolución aparecerá aquí.</p>
+    </div>
 </main>
 </body>
 </html>

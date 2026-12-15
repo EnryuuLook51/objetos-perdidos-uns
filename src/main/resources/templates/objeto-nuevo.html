@@ -1,32 +1,42 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos :: head('Registrar objeto')}"></head>
-<body>
-<header th:replace="~{fragmentos :: cabecera}"></header>
-<main class="angosto">
-    <h1>Registrar objeto encontrado</h1>
-    <p class="sub">El sistema asigna un código único y el estado Disponible.</p>
-    <form th:action="@{/atencion/objetos}" th:object="${form}" method="post" class="formulario">
+<body class="app">
+<aside th:replace="~{fragmentos :: barra('nuevo')}"></aside>
+<main class="contenido">
+    <header class="encabezado">
+        <div>
+            <p class="miga">Atención / Registrar objeto</p>
+            <h1>Registrar objeto encontrado</h1>
+            <p class="sub">El sistema asigna un código único y el estado Disponible.</p>
+        </div>
+    </header>
+    <form th:action="@{/atencion/objetos}" th:object="${form}" method="post" class="panel campos panel-angosto">
         <label>Descripción
-            <input type="text" th:field="*{descripcion}" maxlength="150">
+            <input type="text" th:field="*{descripcion}" maxlength="150" placeholder="Ej. Mochila negra con llavero rojo">
             <small class="err" th:errors="*{descripcion}"></small>
         </label>
-        <label>Categoría
-            <select th:field="*{categoria}">
-                <option value="">Seleccione</option>
-                <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.etiqueta}"></option>
-            </select>
-            <small class="err" th:errors="*{categoria}"></small>
-        </label>
-        <label>Fecha del hallazgo
-            <input type="date" th:field="*{fechaHallazgo}">
-            <small class="err" th:errors="*{fechaHallazgo}"></small>
-        </label>
+        <div class="fila">
+            <label>Categoría
+                <select th:field="*{categoria}">
+                    <option value="">Seleccione</option>
+                    <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.etiqueta}"></option>
+                </select>
+                <small class="err" th:errors="*{categoria}"></small>
+            </label>
+            <label>Fecha del hallazgo
+                <input type="date" th:field="*{fechaHallazgo}">
+                <small class="err" th:errors="*{fechaHallazgo}"></small>
+            </label>
+        </div>
         <label>Lugar del hallazgo
             <input type="text" th:field="*{lugarHallazgo}" maxlength="100" placeholder="Ej. Biblioteca central">
             <small class="err" th:errors="*{lugarHallazgo}"></small>
         </label>
-        <button type="submit">Registrar</button>
+        <div class="acciones">
+            <a class="boton boton-secundario" th:href="@{/catalogo}">Cancelar</a>
+            <button type="submit" class="boton">Registrar objeto</button>
+        </div>
     </form>
 </main>
 </body>

@@ -4,26 +4,89 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${titulo} + ' · Objetos perdidos UNS'">Objetos perdidos UNS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ccircle cx='14' cy='14' r='6' fill='none' stroke='white' stroke-width='2.5'/%3E%3Cpath d='M18.5 18.5 24 24' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
-<header th:fragment="cabecera" class="cabecera">
-    <a class="marca" th:href="@{/catalogo}">Objetos perdidos <span>UNS</span></a>
-    <nav>
-        <a sec:authorize="isAuthenticated()" th:href="@{/catalogo}">Catálogo</a>
-        <a sec:authorize="hasRole('OPERADOR')" th:href="@{/atencion/objetos/nuevo}">Registrar objeto</a>
-        <a sec:authorize="hasRole('OPERADOR')" th:href="@{/atencion/historial}">Historial</a>
-        <span sec:authorize="isAuthenticated()" class="usuario" sec:authentication="name">usuario</span>
-        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="en-linea">
-            <button type="submit" class="enlace">Salir</button>
-        </form>
-        <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Ingresar</a>
-        <a sec:authorize="!isAuthenticated()" th:href="@{/registro}">Crear cuenta</a>
+
+<!-- Logotipo -->
+<span th:fragment="logo" class="logo">
+    <span class="logo-marca"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg></span>
+    <span class="logo-texto">Objetos perdidos <b>UNS</b></span>
+</span>
+
+<!-- Iconos (trazos simples de 24x24) -->
+<svg th:fragment="icono(nombre)" class="icono" viewBox="0 0 24 24" aria-hidden="true" th:switch="${nombre}">
+    <g th:case="'catalogo'"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g>
+    <g th:case="'nuevo'"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></g>
+    <g th:case="'historial'"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></g>
+    <g th:case="'salir'"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></g>
+    <g th:case="'lugar'"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></g>
+    <g th:case="'fecha'"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></g>
+    <g th:case="'buscar'"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></g>
+    <g th:case="'check'"><path d="M20 6 9 17l-5-5"/></g>
+    <g th:case="'alerta'"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></g>
+    <g th:case="'candado'"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g>
+    <g th:case="'flecha'"><path d="M5 12h14M13 6l6 6-6 6"/></g>
+    <g th:case="'ELECTRONICO'"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></g>
+    <g th:case="'DOCUMENTO'"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.5 1.7-2 3-2s2.4.5 3 2M15 10h3M15 14h3"/></g>
+    <g th:case="'ROPA'"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/></g>
+    <g th:case="'UTIL_ESCOLAR'"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2.5zM20 19v2H6"/></g>
+    <g th:case="'LLAVES'"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 9-9M17 6l3 3M15 8l2 2"/></g>
+    <g th:case="*"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></g>
+</svg>
+
+<!-- Barra lateral de la aplicacion -->
+<aside th:fragment="barra(activo)" class="barra">
+    <a class="barra-logo" th:href="@{/catalogo}"><span th:replace="~{fragmentos :: logo}"></span></a>
+    <nav class="barra-nav">
+        <p class="barra-seccion">General</p>
+        <a th:href="@{/catalogo}" th:classappend="${activo == 'catalogo'} ? 'activo'">
+            <svg th:replace="~{fragmentos :: icono('catalogo')}"></svg> Catálogo</a>
+        <th:block sec:authorize="hasRole('OPERADOR')">
+            <p class="barra-seccion">Atención</p>
+            <a th:href="@{/atencion/objetos/nuevo}" th:classappend="${activo == 'nuevo'} ? 'activo'">
+                <svg th:replace="~{fragmentos :: icono('nuevo')}"></svg> Registrar objeto</a>
+            <a th:href="@{/atencion/historial}" th:classappend="${activo == 'historial'} ? 'activo'">
+                <svg th:replace="~{fragmentos :: icono('historial')}"></svg> Historial</a>
+        </th:block>
     </nav>
-</header>
+    <div class="barra-usuario" sec:authorize="isAuthenticated()">
+        <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name, 0, 1))}">U</span>
+        <span class="barra-usuario-datos">
+            <b sec:authentication="name">usuario</b>
+            <small sec:authorize="hasRole('OPERADOR')">Personal de atención</small>
+            <small sec:authorize="!hasRole('OPERADOR')">Comunidad universitaria</small>
+        </span>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="boton-icono" title="Cerrar sesión" aria-label="Cerrar sesión">
+                <svg th:replace="~{fragmentos :: icono('salir')}"></svg></button>
+        </form>
+    </div>
+</aside>
+
+<!-- Mensajes flash -->
 <div th:fragment="mensajes">
-    <p class="aviso ok" th:if="${mensaje}" th:text="${mensaje}"></p>
-    <p class="aviso error" th:if="${error}" th:text="${error}"></p>
+    <div class="aviso ok" th:if="${mensaje}"><svg th:replace="~{fragmentos :: icono('check')}"></svg><span th:text="${mensaje}"></span></div>
+    <div class="aviso error" th:if="${error}"><svg th:replace="~{fragmentos :: icono('alerta')}"></svg><span th:text="${error}"></span></div>
 </div>
+
+<!-- Panel de marca de las pantallas de acceso -->
+<section th:fragment="panel-marca" class="auth-marca">
+    <span th:replace="~{fragmentos :: logo}"></span>
+    <div>
+        <h2>Lo que se pierde en el campus, vuelve a su dueño.</h2>
+        <p>Consulta los objetos encontrados en la Universidad Nacional del Santa y recupéralos en la oficina de atención.</p>
+        <ul class="auth-puntos">
+            <li><svg th:replace="~{fragmentos :: icono('buscar')}"></svg> Busca por categoría o lugar del hallazgo</li>
+            <li><svg th:replace="~{fragmentos :: icono('check')}"></svg> Cada objeto tiene un código único</li>
+            <li><svg th:replace="~{fragmentos :: icono('candado')}"></svg> Devoluciones registradas por el personal</li>
+        </ul>
+    </div>
+    <small>Sistemas de Información II · Producto integrador</small>
+</section>
 </body>
 </html>

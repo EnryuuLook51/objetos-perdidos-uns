@@ -1,37 +1,41 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos :: head('Ingresar')}"></head>
-<body>
-<header th:replace="~{fragmentos :: cabecera}"></header>
-<main class="angosto">
-    <h1>Ingresar</h1>
-    <p class="sub">Inicie sesión para consultar los objetos encontrados en el campus.</p>
-    <div th:replace="~{fragmentos :: mensajes}"></div>
-    <p class="aviso error" th:if="${param.error}">Usuario o contraseña incorrectos.</p>
-    <p class="aviso ok" th:if="${param.salir}">Sesión cerrada.</p>
-    <form th:action="@{/login}" method="post" class="formulario">
-        <label>Usuario <input type="text" name="username" autocomplete="username" required autofocus></label>
-        <label>Contraseña <input type="password" name="password" autocomplete="current-password" required></label>
-        <button type="submit">Ingresar</button>
-    </form>
-    <p class="sub">¿No tiene cuenta? <a th:href="@{/registro}">Regístrese aquí</a>.</p>
-    <section class="demo" th:if="${@environment.getProperty('app.cuentas-demo.mostrar', 'true') == 'true'}">
-        <h2>Cuentas de prueba</h2>
-        <p class="sub">Ingrese con un clic. Contraseña de todas: <code>uns2026</code></p>
-        <div class="demo-cuenta" th:each="c : ${ {{'operador1','Personal de atención','Registra objetos y devoluciones, ve el historial'},
-                                                  {'operador2','Personal de atención','Igual que operador1 (prueba de concurrencia)'},
-                                                  {'estudiante','Comunidad universitaria','Solo consulta y filtra el catálogo'}} }">
-            <div>
-                <strong><code th:text="${c[0]}">usuario</code></strong> · <span th:text="${c[1]}">rol</span>
-                <small class="sub" th:text="${c[2]}">permisos</small>
+<body class="auth">
+<section th:replace="~{fragmentos :: panel-marca}"></section>
+<main class="auth-contenido">
+    <div class="auth-caja">
+        <h1>Bienvenido de nuevo</h1>
+        <p class="sub">Inicia sesión para consultar los objetos encontrados.</p>
+        <div th:replace="~{fragmentos :: mensajes}"></div>
+        <div class="aviso error" th:if="${param.error}"><svg th:replace="~{fragmentos :: icono('alerta')}"></svg><span>Usuario o contraseña incorrectos.</span></div>
+        <div class="aviso ok" th:if="${param.salir}"><svg th:replace="~{fragmentos :: icono('check')}"></svg><span>Sesión cerrada.</span></div>
+        <form th:action="@{/login}" method="post" class="campos">
+            <label>Usuario <input type="text" name="username" autocomplete="username" placeholder="tu.usuario" required autofocus></label>
+            <label>Contraseña <input type="password" name="password" autocomplete="current-password" placeholder="••••••••" required></label>
+            <button type="submit" class="boton boton-bloque">Ingresar</button>
+        </form>
+        <p class="auth-pie">¿No tienes cuenta? <a th:href="@{/registro}">Crear cuenta</a></p>
+
+        <section class="demo" th:if="${@environment.getProperty('app.cuentas-demo.mostrar', 'true') == 'true'}">
+            <div class="demo-cabecera">
+                <span class="etiqueta etiqueta-acento">Modo demo</span>
+                <span class="sub">Contraseña de todas: <code>uns2026</code></span>
             </div>
-            <form th:action="@{/login}" method="post">
+            <form th:each="c : ${ {{'operador1','Personal de atención','Registra objetos y devoluciones'},
+                                   {'operador2','Personal de atención','Para probar la concurrencia'},
+                                   {'estudiante','Comunidad universitaria','Solo consulta el catálogo'}} }"
+                  th:action="@{/login}" method="post" class="demo-cuenta">
                 <input type="hidden" name="username" th:value="${c[0]}">
                 <input type="hidden" name="password" value="uns2026">
-                <button type="submit" th:text="'Entrar como ' + ${c[0]}">Entrar</button>
+                <button type="submit" th:title="'Entrar como ' + ${c[0]}">
+                    <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(c[0], 0, 1))}">O</span>
+                    <span class="demo-datos"><b th:text="${c[0]}">usuario</b><small th:text="${c[1] + ' · ' + c[2]}">rol</small></span>
+                    <span class="demo-accion">Entrar <svg th:replace="~{fragmentos :: icono('flecha')}"></svg></span>
+                </button>
             </form>
-        </div>
-    </section>
+        </section>
+    </div>
 </main>
 </body>
 </html>

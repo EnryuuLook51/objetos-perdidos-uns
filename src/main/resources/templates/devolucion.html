@@ -1,29 +1,48 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos :: head('Registrar devolución')}"></head>
-<body>
-<header th:replace="~{fragmentos :: cabecera}"></header>
-<main class="angosto">
-    <h1>Registrar devolución</h1>
-    <dl class="ficha">
-        <dt>Código</dt><dd class="codigo" th:text="${objeto.codigo}"></dd>
-        <dt>Descripción</dt><dd th:text="${objeto.descripcion}"></dd>
-        <dt>Lugar</dt><dd th:text="${objeto.lugarHallazgo}"></dd>
-        <dt>Estado</dt><dd th:text="${objeto.estado.etiqueta}"></dd>
-    </dl>
-    <p class="aviso error" th:unless="${objeto.estaDisponible()}">Este objeto ya fue devuelto.</p>
-    <form th:if="${objeto.estaDisponible()}" th:action="@{/atencion/objetos/{c}/devolucion(c=${objeto.codigo})}"
-          th:object="${form}" method="post" class="formulario">
-        <label>Código del receptor (ficticio)
-            <input type="text" th:field="*{codigoReceptor}" placeholder="Ej. 0202012345">
-            <small class="err" th:errors="*{codigoReceptor}"></small>
-        </label>
-        <label>Fecha de entrega
-            <input type="date" th:field="*{fechaEntrega}">
-            <small class="err" th:errors="*{fechaEntrega}"></small>
-        </label>
-        <button type="submit">Confirmar devolución</button>
-    </form>
+<body class="app">
+<aside th:replace="~{fragmentos :: barra('catalogo')}"></aside>
+<main class="contenido">
+    <header class="encabezado">
+        <div>
+            <p class="miga">Catálogo / <span th:text="${objeto.codigo}"></span></p>
+            <h1>Registrar devolución</h1>
+            <p class="sub">Confirma la entrega del objeto a su dueño.</p>
+        </div>
+    </header>
+    <div class="panel-angosto">
+        <div class="panel ficha-objeto">
+            <span class="cat-icono" th:classappend="'cat-' + ${objeto.categoria}"><svg th:replace="~{fragmentos :: icono(${objeto.categoria.name()})}"></svg></span>
+            <div>
+                <h3 th:text="${objeto.descripcion}"></h3>
+                <ul class="meta en-fila">
+                    <li><code th:text="${objeto.codigo}"></code></li>
+                    <li><svg th:replace="~{fragmentos :: icono('lugar')}"></svg><span th:text="${objeto.lugarHallazgo}"></span></li>
+                    <li><svg th:replace="~{fragmentos :: icono('fecha')}"></svg><span th:text="${#temporals.format(objeto.fechaHallazgo, 'dd MMM yyyy')}"></span></li>
+                </ul>
+            </div>
+            <span class="etiqueta" th:classappend="${objeto.estaDisponible()} ? 'etiqueta-ok' : 'etiqueta-gris'"><i></i><span th:text="${objeto.estado.etiqueta}"></span></span>
+        </div>
+        <div class="aviso error" th:unless="${objeto.estaDisponible()}"><svg th:replace="~{fragmentos :: icono('alerta')}"></svg><span>Este objeto ya fue devuelto.</span></div>
+        <form th:if="${objeto.estaDisponible()}" th:action="@{/atencion/objetos/{c}/devolucion(c=${objeto.codigo})}"
+              th:object="${form}" method="post" class="panel campos">
+            <div class="fila">
+                <label>Código del receptor (ficticio)
+                    <input type="text" th:field="*{codigoReceptor}" placeholder="Ej. 0202012345">
+                    <small class="err" th:errors="*{codigoReceptor}"></small>
+                </label>
+                <label>Fecha de entrega
+                    <input type="date" th:field="*{fechaEntrega}">
+                    <small class="err" th:errors="*{fechaEntrega}"></small>
+                </label>
+            </div>
+            <div class="acciones">
+                <a class="boton boton-secundario" th:href="@{/catalogo}">Cancelar</a>
+                <button type="submit" class="boton">Confirmar devolución</button>
+            </div>
+        </form>
+    </div>
 </main>
 </body>
 </html>
