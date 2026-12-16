@@ -10,14 +10,42 @@
             <h1 th:text="${objeto.descripcion}">Objeto</h1>
             <p class="sub" th:text="${objeto.categoria.etiqueta}"></p>
         </div>
-        <a sec:authorize="hasRole('OPERADOR')" th:if="${objeto.estaDisponible()}" class="boton"
-           th:href="@{/atencion/objetos/{c}/devolucion(c=${objeto.codigo})}"><svg th:replace="~{fragmentos :: icono('devuelto')}"></svg> Registrar devolución</a>
+        <div class="encabezado-acciones">
+            <a sec:authorize="hasRole('OPERADOR')" th:if="${objeto.estaDisponible()}" class="boton"
+               th:href="@{/atencion/objetos/{c}/devolucion(c=${objeto.codigo})}"><svg th:replace="~{fragmentos :: icono('devuelto')}"></svg> Registrar devolución</a>
+            <th:block sec:authorize="!hasRole('OPERADOR')" th:if="${objeto.estaDisponible()}">
+                <a th:if="${miSolicitud == null}" class="boton boton-acento boton-grande" th:href="@{/objetos/{c}/reclamar(c=${objeto.codigo})}">
+                    <svg th:replace="~{fragmentos :: icono('mano')}"></svg> ¡Es mío!</a>
+                <a th:if="${miSolicitud != null}" class="boton boton-secundario" th:href="@{/solicitudes/{c}(c=${miSolicitud.codigo})}">
+                    Ver mi solicitud <span class="etiqueta" th:classappend="${miSolicitud.estado.name() == 'APROBADA'} ? 'etiqueta-ok' : 'etiqueta-aviso'"><i></i><span th:text="${miSolicitud.estado.etiqueta}"></span></span></a>
+            </th:block>
+        </div>
     </header>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <div class="aviso aviso-destino" th:if="${objeto.estado.esDestinoFinal()}">
+        <svg th:replace="~{fragmentos :: icono(${objeto.estado.name() == 'DONADO'} ? 'regalo' : 'basura')}"></svg>
+        <span><b th:text="${objeto.estado.etiqueta}">Donado</b> el <span th:text="${#temporals.format(objeto.destinoFecha, 'dd MMM yyyy')}"></span>
+            tras <span th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(objeto.fechaHallazgo, objeto.destinoFecha)}"></span> días sin ser reclamado.
+            <span sec:authorize="hasRole('OPERADOR')" th:text="${objeto.destinoNota}"></span></span>
+    </div>
 
     <div class="rejilla-ficha">
         <div class="columna">
             <article class="panel ficha-grande">
-                <img class="cat-ilustracion cat-ilustracion-grande" th:src="@{${objeto.categoria.imagen}}" width="150" height="150" th:alt="${objeto.categoria.etiqueta}">
+                <div class="ficha-imagen">
+                    <a th:if="${objeto.tieneFoto}" th:href="@{/objetos/{c}/foto(c=${objeto.codigo})}" target="_blank" rel="noopener" title="Ver foto en tamaño completo">
+                        <th:block th:replace="~{fragmentos :: imagen(${objeto}, 'cat-ilustracion cat-ilustracion-grande', 150)}"></th:block></a>
+                    <th:block th:unless="${objeto.tieneFoto}"><th:block th:replace="~{fragmentos :: imagen(${objeto}, 'cat-ilustracion cat-ilustracion-grande', 150)}"></th:block></th:block>
+                    <form sec:authorize="hasRole('OPERADOR')" th:if="${objeto.estaDisponible()}" class="subir-foto"
+                          th:action="@{/atencion/objetos/{c}/foto(c=${objeto.codigo})}" method="post" enctype="multipart/form-data">
+                        <label class="boton boton-secundario boton-chico">
+                            <svg th:replace="~{fragmentos :: icono('camara')}"></svg>
+                            <span th:text="${objeto.tieneFoto} ? 'Cambiar foto' : 'Agregar foto'">Agregar foto</span>
+                            <input type="file" name="foto" accept="image/jpeg,image/png" class="sr-only" data-auto-enviar>
+                        </label>
+                    </form>
+                </div>
                 <dl class="datos">
                     <div><dt>Código</dt><dd><code th:text="${objeto.codigo}"></code></dd></div>
                     <div><dt>Estado</dt><dd><span class="etiqueta" th:classappend="${objeto.estaDisponible()} ? 'etiqueta-ok' : 'etiqueta-gris'"><i></i><span th:text="${objeto.estado.etiqueta}"></span></span></dd></div>
@@ -25,11 +53,40 @@
                     <div><dt>Fecha del hallazgo</dt><dd th:text="${#temporals.format(objeto.fechaHallazgo, 'dd MMMM yyyy')}"></dd></div>
                     <div><dt>Categoría</dt><dd th:text="${objeto.categoria.etiqueta}"></dd></div>
                     <div><dt>Días en custodia</dt>
-                        <dd th:if="${devolucion != null}">Ya entregado</dd>
-                        <dd th:if="${devolucion == null}"><span th:text="${objeto.diasEnCustodia} + ' días'"></span>
+                        <dd th:if="${!objeto.estaDisponible()}">Ya no está en custodia</dd>
+                        <dd th:if="${objeto.estaDisponible()}"><span th:text="${objeto.diasEnCustodia} + ' días'"></span>
                             <span th:if="${objeto.diasEnCustodia >= diasAlerta}" class="etiqueta etiqueta-aviso">Sin reclamar</span></dd></div>
+                    <div class="dato-reservado" sec:authorize="hasRole('OPERADOR')" th:if="${objeto.detalleReservado != null}">
+                        <dt><svg th:replace="~{fragmentos :: icono('candado')}"></svg> Detalle reservado (solo personal)</dt>
+                        <dd th:text="${objeto.detalleReservado}"></dd></div>
                 </dl>
             </article>
+
+            <!-- Personal: solicitudes recibidas para este objeto -->
+            <article class="panel" sec:authorize="hasRole('OPERADOR')" th:if="${solicitudes != null and !solicitudes.isEmpty()}">
+                <div class="panel-titulo"><h3>Solicitudes «¡Es mío!»</h3><span class="tenue chico">Compara las señas con el detalle reservado</span></div>
+                <ul class="lista">
+                    <li th:each="s : ${solicitudes}">
+                        <span class="avatar avatar-chico" th:text="${#strings.toUpperCase(#strings.substring(s.usuario, 0, 1))}"></span>
+                        <span class="lista-texto">
+                            <a th:href="@{/solicitudes/{c}(c=${s.codigo})}" th:text="'«' + ${s.senas} + '»'"></a>
+                            <small th:text="${s.codigo} + ' · ' + ${s.usuario} + ' · ' + ${#temporals.format(s.creadoEn, 'dd MMM, HH:mm')}"></small>
+                        </span>
+                        <span th:replace="~{fragmentos :: estadoSolicitud(${s})}"></span>
+                    </li>
+                </ul>
+            </article>
+
+            <article class="panel panel-info" th:if="${objeto.estaDisponible() and miSolicitud == null}" sec:authorize="!hasRole('OPERADOR')">
+                <div class="panel-titulo"><h3>¿Es tuyo? Así lo recuperas</h3></div>
+                <ol class="pasos">
+                    <li>Pulsa <b>¡Es mío!</b> y describe una seña que solo tú conozcas (contenido, marca, un detalle).</li>
+                    <li>El personal de atención compara tus señas y aprueba la solicitud.</li>
+                    <li>Recógelo en la oficina con tu carné universitario.</li>
+                </ol>
+                <a class="boton boton-acento" th:href="@{/objetos/{c}/reclamar(c=${objeto.codigo})}"><svg th:replace="~{fragmentos :: icono('mano')}"></svg> ¡Es mío!</a>
+            </article>
+
             <article class="panel" th:if="${!parecidos.isEmpty()}">
                 <div class="panel-titulo"><h3 th:text="'Otros objetos de ' + ${#strings.toLowerCase(objeto.categoria.etiqueta)} + ' disponibles'"></h3>
                     <a th:href="@{/catalogo(categoria=${objeto.categoria})}">Ver todos</a></div>
@@ -40,14 +97,34 @@
                     </a>
                 </div>
             </article>
-            <article class="panel panel-info" th:if="${objeto.estaDisponible()}" sec:authorize="!hasRole('OPERADOR')">
-                <div class="panel-titulo"><h3>¿Es tuyo?</h3></div>
-                <ol class="pasos">
-                    <li>Anota el código <code th:text="${objeto.codigo}"></code>.</li>
-                    <li>Acércate a la oficina de atención con tu carné universitario.</li>
-                    <li>Describe alguna seña particular del objeto para confirmar que es tuyo.</li>
-                </ol>
-            </article>
+
+            <!-- Personal: destino final de lo no reclamado -->
+            <th:block sec:authorize="hasRole('OPERADOR')" th:if="${objeto.estaDisponible() and objeto.diasEnCustodia >= diasAlerta}">
+                <form th:if="${objeto.diasEnCustodia >= diasDestino}" id="destino" class="panel campos"
+                      th:action="@{/atencion/objetos/{c}/destino(c=${objeto.codigo})}" th:object="${destinoForm}" method="post">
+                    <div class="panel-titulo"><h3>Dar destino final</h3>
+                        <span class="tenue chico" th:text="'Lleva ' + ${objeto.diasEnCustodia} + ' días sin reclamar (plazo: ' + ${diasDestino} + ')'"></span></div>
+                    <div class="opciones-destino">
+                        <label class="opcion"><input type="radio" th:field="*{destino}" value="DONADO">
+                            <span><svg th:replace="~{fragmentos :: icono('regalo')}"></svg><b>Donar</b><small>A una institución o campaña</small></span></label>
+                        <label class="opcion"><input type="radio" th:field="*{destino}" value="DESECHADO">
+                            <span><svg th:replace="~{fragmentos :: icono('basura')}"></svg><b>Desechar</b><small>Deteriorado o sin valor de uso</small></span></label>
+                    </div>
+                    <div class="fila">
+                        <label>Nota
+                            <input type="text" th:field="*{nota}" maxlength="200" placeholder="Ej. Donado a la campaña de abrigo de Bienestar Universitario" required>
+                        </label>
+                        <label>Fecha
+                            <input type="date" th:field="*{fecha}">
+                        </label>
+                    </div>
+                    <div class="acciones"><button type="submit" class="boton boton-secundario">Registrar destino</button></div>
+                </form>
+                <p th:unless="${objeto.diasEnCustodia >= diasDestino}" class="nota-plazo">
+                    <svg th:replace="~{fragmentos :: icono('info')}"></svg>
+                    <span th:text="'Si nadie lo reclama, podrás donarlo o desecharlo en ' + ${diasDestino - objeto.diasEnCustodia} + ' días (plazo de ' + ${diasDestino} + ' días).'"></span>
+                </p>
+            </th:block>
         </div>
         <article class="panel">
             <div class="panel-titulo"><h3>Actividad</h3></div>
@@ -67,7 +144,12 @@
                     <div><p><b>Devuelto</b> a su dueño<span sec:authorize="hasRole('OPERADOR')"> (<span th:text="${devolucion.codigoReceptor}"></span>) por <span th:text="${devolucion.operador}"></span></span></p>
                         <small th:text="${#temporals.format(devolucion.fechaEntrega, 'dd MMM yyyy')}"></small></div>
                 </li>
-                <li th:if="${devolucion == null}" class="pendiente">
+                <li th:if="${objeto.estado.esDestinoFinal()}">
+                    <span class="punto"><svg th:replace="~{fragmentos :: icono(${objeto.estado.name() == 'DONADO'} ? 'regalo' : 'basura')}"></svg></span>
+                    <div><p><b th:text="${objeto.estado.etiqueta}"></b><span sec:authorize="hasRole('OPERADOR')"> por <span th:text="${objeto.destinoPor}"></span></span></p>
+                        <small th:text="${#temporals.format(objeto.destinoFecha, 'dd MMM yyyy')}"></small></div>
+                </li>
+                <li th:if="${objeto.estaDisponible()}" class="pendiente">
                     <span class="punto"><svg th:replace="~{fragmentos :: icono('reloj')}"></svg></span>
                     <div><b>Esperando a su dueño</b><small>Disponible en la oficina de atención</small></div>
                 </li>

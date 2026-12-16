@@ -52,6 +52,9 @@ no confirmados, y el formato del código del receptor es ilustrativo.
 
 ## Funciones principales
 
+- **«¡Es mío!»**: el estudiante reclama un objeto describiendo señas; el personal las compara con un *detalle reservado* que no se publica y aprueba o rechaza. Al registrar la devolución la solicitud pasa a Entregada.
+- **Foto del objeto** al registrarlo o desde su ficha (JPG/PNG hasta 5 MB; se guarda como JPEG sin metadatos).
+- **Destino final**: tras 90 días sin reclamar (`app.custodia.dias-destino`) el personal puede marcarlo como Donado o Desechado; queda en el historial.
 - **Mi perfil** (`/perfil`, desde la tarjeta de usuario): datos de la cuenta, cambio de contraseña y actividad propia.
 - **Panel** con indicadores (disponibles, devueltos, tasa y tiempo medio de devolución), gráficos por categoría y lugar.
 - **Catálogo** en tarjetas con búsqueda por texto, filtros por categoría y lugar, y orden. Marca los objetos nuevos y los que llevan más de 21 días sin reclamar (`app.custodia.dias-alerta`).
@@ -82,6 +85,9 @@ mvn test
 | P13 | PruebasMinimasTest | Exportación del historial a CSV (solo personal, fórmulas neutralizadas) |
 | P14 | PruebasMinimasTest | Orden del catálogo, marca de custodia larga y alerta en el panel |
 | P15 | PruebasMinimasTest | Perfil propio: cambiar nombre y contraseña solo con la clave actual correcta |
+| P16 | PruebasMinimasTest | «¡Es mío!»: solicitud con señas, privacidad, aprobación y paso a Entregada al registrar la devolución |
+| P17 | PruebasMinimasTest | Foto del objeto: se normaliza a JPEG (máx. 1200 px) y se rechaza lo que no es imagen |
+| P18 | PruebasMinimasTest | Destino final: donar/desechar solo tras 90 días; sale del catálogo y cierra solicitudes |
 
 ## Cómo se garantiza la devolución única
 

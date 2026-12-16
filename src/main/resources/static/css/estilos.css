@@ -17,6 +17,7 @@
 }
 * { box-sizing: border-box; min-width: 0; }
 html { -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
 body { margin: 0; font: 15px/1.55 var(--cuerpo); color: var(--texto); background: var(--hielo); overflow-x: clip; }
 a { color: var(--tinta-3); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { color: var(--rosa-osc); }
@@ -483,3 +484,102 @@ a:hover .cat-icono img, li:hover .cat-icono img, tr:hover .cat-icono img { trans
     .perfil-reportes .etiqueta { margin-left: 52px; }
     .perfil-reportes .fecha-cal { display: none; }
 }
+
+/* Destino final (donado/desechado): gris neutro, no compite con las series */
+.s-neutro { background: #a7b9c1; }
+.segmento.s-neutro { color: var(--tinta); }
+
+/* ---------- Fotos, «¡Es mío!» y destino final ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.foto-objeto { object-fit: cover; border-radius: 16px; background: var(--hielo-2); box-shadow: 0 0 0 1px rgba(6, 34, 46, .06); }
+.cat-ilustracion.foto-objeto { width: 72px; height: 72px; }
+.cat-ilustracion-grande.foto-objeto { width: 150px; height: 150px; border-radius: 20px; }
+.ficha-imagen { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: none; }
+.ficha-imagen a { display: block; border-radius: 20px; }
+.ficha-imagen a:focus-visible { outline: 3px solid var(--rosa); outline-offset: 3px; }
+.subir-foto { margin: 0; }
+.boton-chico { padding: 6px 10px; font-size: 13px; gap: 6px; }
+.boton-chico .icono { width: 15px; height: 15px; }
+.boton-grande { padding: 12px 20px; font-size: 16px; }
+label.boton:focus-within { outline: 3px solid var(--rosa); outline-offset: 2px; }
+.dato-reservado { grid-column: 1 / -1; padding: 10px 12px; border-radius: 12px; background: #fff7e6; border: 1px dashed #f0c36d; }
+.dato-reservado dt { display: flex; align-items: center; gap: 6px; color: #8a5400; }
+.dato-reservado dt .icono { width: 14px; height: 14px; }
+.dato-reservado dd { font-weight: 500; color: var(--tinta); }
+.opcional { font-weight: 500; color: var(--texto-3); font-size: 12.5px; }
+
+.foto-campo { display: flex; flex-direction: column; gap: 6px; }
+.foto-zona { position: relative; display: grid; place-items: center; min-height: 150px; padding: 16px; border-radius: 16px; cursor: pointer;
+    border: 2px dashed var(--hielo-3); background: var(--hielo-2); text-align: center; transition: border-color .15s, background .15s; overflow: hidden; }
+.foto-zona:hover, .foto-campo:focus-within .foto-zona { border-color: var(--rosa); background: #fff; }
+.foto-vacia { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--texto-2); font-weight: 500; max-width: 340px; }
+.foto-vacia .icono { width: 30px; height: 30px; color: var(--rosa); margin-bottom: 4px; }
+.foto-vacia b { color: var(--tinta); }
+.foto-vacia small { font-size: 12.5px; color: var(--texto-3); }
+.foto-vista { max-height: 220px; max-width: 100%; border-radius: 12px; object-fit: contain; }
+.foto-zona.con-foto .foto-vacia { display: none; }
+
+.solicitud-img { width: 56px; height: 56px; flex: none; object-fit: contain; }
+.solicitud-img.foto-objeto { object-fit: cover; border-radius: 12px; }
+.solicitud-img-grande { width: 96px; height: 96px; }
+.lista-solicitudes { display: flex; flex-direction: column; gap: 10px; }
+.solicitud-fila { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: var(--radio); background: var(--superficie);
+    box-shadow: var(--sombra); color: var(--texto); text-decoration: none; transition: box-shadow .15s, transform .15s; }
+.solicitud-fila:hover { box-shadow: var(--sombra-2); transform: translateY(-1px); color: var(--texto); }
+.solicitud-fila > .icono { width: 18px; height: 18px; color: var(--texto-3); flex: none; }
+.solicitud-cuerpo { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.solicitud-cuerpo b { color: var(--tinta); }
+.solicitud-senas { color: var(--texto-2); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pestanas { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--superficie); box-shadow: var(--sombra); }
+.pestanas a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 9px; font-weight: 600; font-size: 14px; color: var(--texto-2); text-decoration: none; }
+.pestanas a.activa { background: var(--tinta); color: #fff; }
+.pestana-n { min-width: 20px; padding: 1px 6px; border-radius: 99px; background: var(--rosa); color: #fff; font-size: 12px; text-align: center; }
+
+.comparacion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
+.senas { margin: 0 0 16px; padding: 14px 16px; border-left: 4px solid var(--rosa); border-radius: 0 12px 12px 0; background: var(--rosa-suave);
+    color: var(--tinta); font-size: 16px; line-height: 1.55; }
+.revision textarea, .campos textarea { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hielo-3); resize: vertical; }
+.estado-grande { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; border-radius: var(--radio); margin-bottom: 18px; background: #fff7e6; color: #8a5400; }
+.estado-grande .icono { width: 26px; height: 26px; flex: none; margin-top: 2px; }
+.estado-grande b { font: 600 18px var(--titulo); color: var(--tinta); }
+.estado-grande p { margin: 4px 0 0; color: var(--texto-2); }
+.estado-aprobada { background: var(--rosa-suave); color: var(--rosa-osc); }
+.estado-entregada { background: var(--ok-suave); color: var(--ok); }
+.estado-rechazada { background: #eef2f4; color: var(--texto-2); }
+.ayuda-campo { display: flex; justify-content: space-between; gap: 12px; color: var(--texto-3); font-weight: 400; }
+.contador-texto { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.contador-texto.falta { color: #b45309; }
+.banner-ok { background: var(--ok-suave); }
+
+.opciones-destino { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opcion { position: relative; cursor: pointer; }
+.opcion input { position: absolute; opacity: 0; }
+.opcion > span { display: grid; grid-template-columns: 28px 1fr; column-gap: 8px; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--hielo-3); background: #fff; font-weight: 500; }
+.opcion > span .icono { grid-row: span 2; width: 22px; height: 22px; color: var(--tinta-3); }
+.opcion small { color: var(--texto-3); font-size: 12.5px; font-weight: 400; }
+.opcion input:checked + span { border-color: var(--tinta); box-shadow: 0 0 0 3px rgba(6, 34, 46, .08); }
+.opcion input:focus-visible + span { outline: 3px solid var(--rosa); outline-offset: 2px; }
+.nota-plazo { display: flex; gap: 8px; align-items: center; margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--hielo-2); color: var(--texto-2); font-size: 14px; }
+.nota-plazo .icono { width: 16px; height: 16px; flex: none; }
+.aviso-destino { background: #eef2f4; color: var(--texto-2); }
+.aviso-destino b { color: var(--tinta); }
+.seccion-destinos { margin-top: 32px; }
+.seccion-destinos h2 { font-size: 20px; }
+.etiqueta .icono { width: 13px; height: 13px; }
+.bloque { margin-bottom: 18px; }
+@media (max-width: 800px) {
+    .comparacion, .opciones-destino { grid-template-columns: minmax(0, 1fr); }
+    .ficha-grande { flex-direction: column; align-items: center; }
+    .solicitud-fila { flex-wrap: wrap; }
+    .solicitud-fila > .icono { display: none; }
+}
+.campos textarea, .campos input, .campos select { font-weight: 400; }
+.banner-ok:hover { background: #c9f0dd; }
+/* Revisión UX móvil: nada debe provocar desplazamiento horizontal */
+p.chico, .sub.chico { white-space: normal; }
+.campos textarea { width: 100%; box-sizing: border-box; min-width: 0; }
+.con-ayuda > *, .columna, .ayuda-campo > span:first-child { min-width: 0; }
+.ayuda-campo { flex-wrap: wrap; row-gap: 2px; }
+.barra-usuario-datos small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#destino .fila { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+@media (max-width: 640px) { #destino .fila { grid-template-columns: minmax(0, 1fr); } }

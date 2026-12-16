@@ -21,6 +21,12 @@
 
 <!-- Iconos (trazos simples de 24x24) -->
 <svg th:fragment="icono(nombre)" class="icono" viewBox="0 0 24 24" aria-hidden="true" th:switch="${nombre}">
+    <g th:case="'camara'"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.7-2.5h6L16.7 6h1.8A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.6"/></g>
+    <g th:case="'escudo'"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></g>
+    <g th:case="'regalo'"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M12 8S10.5 3 8 4.5 9 8 12 8zM12 8s1.5-5 4-3.5S15 8 12 8z"/></g>
+    <g th:case="'basura'"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></g>
+    <g th:case="'bandeja'"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></g>
+    <g th:case="'mano'"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 8 8h1a7 7 0 0 0 7-7v-3a2 2 0 0 0-4 0"/></g>
     <g th:case="'panel'"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></g>
     <g th:case="'caja'"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></g>
     <g th:case="'devuelto'"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></g>
@@ -68,10 +74,15 @@
             <span class="cuenta-nav" th:if="${totalDisponibles != null}" th:text="${totalDisponibles}">0</span></a>
         <a sec:authorize="!hasRole('OPERADOR')" th:href="@{/reportes}" th:classappend="${activo == 'reportes'} ? 'activo'">
             <svg th:replace="~{fragmentos :: icono('bandera')}"></svg> Mis reportes</a>
+        <a sec:authorize="!hasRole('OPERADOR')" th:href="@{/solicitudes}" th:classappend="${activo == 'solicitudes'} ? 'activo'">
+            <svg th:replace="~{fragmentos :: icono('mano')}"></svg> Mis solicitudes</a>
         <th:block sec:authorize="hasRole('OPERADOR')">
             <p class="barra-seccion">Atención</p>
             <a th:href="@{/atencion/objetos/nuevo}" th:classappend="${activo == 'nuevo'} ? 'activo'">
                 <svg th:replace="~{fragmentos :: icono('nuevo')}"></svg> Registrar objeto</a>
+            <a th:href="@{/atencion/solicitudes}" th:classappend="${activo == 'solicitudes'} ? 'activo'">
+                <svg th:replace="~{fragmentos :: icono('bandeja')}"></svg> Solicitudes
+                <span class="insignia" th:if="${solicitudesPendientes != null and solicitudesPendientes > 0}" th:text="${solicitudesPendientes}">0</span></a>
             <a th:href="@{/atencion/historial}" th:classappend="${activo == 'historial'} ? 'activo'">
                 <svg th:replace="~{fragmentos :: icono('historial')}"></svg> Historial</a>
             <a th:href="@{/atencion/reportes}" th:classappend="${activo == 'reportes'} ? 'activo'">
@@ -104,6 +115,18 @@
         </form>
     </div>
 </aside>
+
+<!-- Foto del objeto si la tiene; si no, la ilustracion de su categoria -->
+<th:block th:fragment="imagen(o, clase, lado)">
+    <img th:if="${o.tieneFoto}" th:class="${clase} + ' foto-objeto'" th:src="@{/objetos/{c}/foto(c=${o.codigo})}"
+         th:width="${lado}" th:height="${lado}" th:alt="'Foto: ' + ${o.descripcion}" loading="lazy">
+    <img th:unless="${o.tieneFoto}" th:class="${clase}" th:src="@{${o.categoria.imagen}}"
+         th:width="${lado}" th:height="${lado}" alt="" loading="lazy">
+</th:block>
+
+<!-- Etiqueta de estado de una solicitud (se reutiliza en otras paginas) -->
+<span th:fragment="estadoSolicitud(s)" class="etiqueta"
+      th:classappend="${s.estado.name() == 'PENDIENTE'} ? 'etiqueta-aviso' : (${s.estado.name() == 'APROBADA'} ? 'etiqueta-acento' : (${s.estado.name() == 'ENTREGADA'} ? 'etiqueta-ok' : 'etiqueta-gris'))"><i></i><span th:text="${s.estado.etiqueta}"></span></span>
 
 <!-- Mensajes flash -->
 <div th:fragment="mensajes">

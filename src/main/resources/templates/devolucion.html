@@ -24,7 +24,18 @@
             </div>
             <span class="etiqueta" th:classappend="${objeto.estaDisponible()} ? 'etiqueta-ok' : 'etiqueta-gris'"><i></i><span th:text="${objeto.estado.etiqueta}"></span></span>
         </div>
-        <div class="aviso error" th:unless="${objeto.estaDisponible()}"><svg th:replace="~{fragmentos :: icono('alerta')}"></svg><span>Este objeto ya fue devuelto.</span></div>
+        <div class="aviso error" th:unless="${objeto.estaDisponible()}"><svg th:replace="~{fragmentos :: icono('alerta')}"></svg><span>Este objeto ya no está en custodia.</span></div>
+        <div class="panel" th:if="${!solicitudes.isEmpty()}">
+            <div class="panel-titulo"><h3>Solicitudes de este objeto</h3><span class="tenue chico">Entrega a quien tenga la solicitud aprobada</span></div>
+            <ul class="lista">
+                <li th:each="s : ${solicitudes}">
+                    <span class="avatar avatar-chico" th:text="${#strings.toUpperCase(#strings.substring(s.usuario, 0, 1))}"></span>
+                    <span class="lista-texto"><a th:href="@{/solicitudes/{c}(c=${s.codigo})}" th:text="${s.usuario} + ' · ' + ${s.codigo}"></a>
+                        <small th:text="'«' + ${s.senas} + '»'"></small></span>
+                    <span th:replace="~{fragmentos :: estadoSolicitud(${s})}"></span>
+                </li>
+            </ul>
+        </div>
         <form th:if="${objeto.estaDisponible()}" th:action="@{/atencion/objetos/{c}/devolucion(c=${objeto.codigo})}"
               th:object="${form}" method="post" class="panel campos">
             <div class="fila">

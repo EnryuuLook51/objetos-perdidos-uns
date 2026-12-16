@@ -41,6 +41,8 @@ public interface ObjetoRepositorio extends JpaRepository<ObjetoEncontrado, Long>
 
     long countByEstado(EstadoObjeto estado);
 
+    List<ObjetoEncontrado> findByEstadoInOrderByDestinoFechaDesc(java.util.Collection<EstadoObjeto> estados);
+
     List<ObjetoEncontrado> findTop5ByOrderByRegistradoEnDesc();
 
     @Query("select o.categoria, count(o) from ObjetoEncontrado o group by o.categoria order by count(o) desc")

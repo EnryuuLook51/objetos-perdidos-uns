@@ -43,7 +43,8 @@ public class PanelServicio {
         List<Devolucion> todas = devoluciones.findAllByOrderByRegistradoEnDesc();
 
         long disponibles = todos.stream().filter(ObjetoEncontrado::estaDisponible).count();
-        long devueltos = todos.size() - disponibles;
+        long devueltos = todos.stream().filter(o -> o.getEstado() == EstadoObjeto.DEVUELTO).count();
+        long destinoFinal = todos.stream().filter(o -> o.getEstado().esDestinoFinal()).count();
         long sinReclamar = todos.stream().filter(o -> o.estaDisponible() && o.getDiasEnCustodia() >= diasAlerta).count();
         int tasa = todos.isEmpty() ? 0 : (int) Math.round(devueltos * 100.0 / todos.size());
         Double dias = todas.isEmpty() ? null : todas.stream()
@@ -51,7 +52,7 @@ public class PanelServicio {
                 .average().orElse(0);
         long ultimos7 = todos.stream().filter(o -> o.getFechaHallazgo().isAfter(hoy.minusDays(7))).count();
 
-        return new Estadisticas(todos.size(), disponibles, devueltos, sinReclamar, tasa, dias, ultimos7,
+        return new Estadisticas(todos.size(), disponibles, devueltos, destinoFinal, sinReclamar, tasa, dias, ultimos7,
                 conteos(objetos.contarPorCategoria(), v -> (Categoria) v, 6),
                 conteos(objetos.contarPorLugar(), v -> (String) v, 5),
                 tasaPorLugar(todos),

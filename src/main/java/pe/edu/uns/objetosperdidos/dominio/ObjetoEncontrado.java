@@ -40,6 +40,23 @@ public class ObjetoEncontrado {
     @Column(name = "registrado_en", nullable = false)
     private LocalDateTime registradoEn;
 
+    /** Detalle que solo ve el personal, para verificar a quien reclama el objeto (no se publica). */
+    @Column(name = "detalle_reservado", length = 200)
+    private String detalleReservado;
+
+    /** Indica si el objeto tiene foto (la imagen se guarda aparte, en foto_objeto). */
+    @Column(name = "con_foto")
+    private Boolean conFoto;
+
+    @Column(name = "destino_fecha")
+    private LocalDate destinoFecha;
+
+    @Column(name = "destino_nota", length = 200)
+    private String destinoNota;
+
+    @Column(name = "destino_por", length = 50)
+    private String destinoPor;
+
     /** Bloqueo optimista: segunda barrera ante actualizaciones simultaneas. */
     @Version
     private Long version;
@@ -72,6 +89,25 @@ public class ObjetoEncontrado {
         this.estado = EstadoObjeto.DEVUELTO;
     }
 
+    /** Donacion o desecho de un objeto no reclamado. */
+    public void asignarDestino(EstadoObjeto destino, String nota, LocalDate fecha, String operador) {
+        if (!destino.esDestinoFinal()) {
+            throw new IllegalArgumentException("Destino no valido: " + destino);
+        }
+        this.estado = destino;
+        this.destinoNota = nota;
+        this.destinoFecha = fecha;
+        this.destinoPor = operador;
+    }
+
+    public void fijarDetalleReservado(String detalle) {
+        this.detalleReservado = detalle == null || detalle.isBlank() ? null : detalle.trim();
+    }
+
+    public void marcarConFoto() {
+        this.conFoto = Boolean.TRUE;
+    }
+
     public void asignarCodigo(String codigo) {
         this.codigo = codigo;
     }
@@ -91,4 +127,9 @@ public class ObjetoEncontrado {
     public String getRegistradoPor() { return registradoPor; }
     public LocalDateTime getRegistradoEn() { return registradoEn; }
     public Long getVersion() { return version; }
+    public String getDetalleReservado() { return detalleReservado; }
+    public boolean isTieneFoto() { return Boolean.TRUE.equals(conFoto); }
+    public LocalDate getDestinoFecha() { return destinoFecha; }
+    public String getDestinoNota() { return destinoNota; }
+    public String getDestinoPor() { return destinoPor; }
 }

@@ -28,14 +28,17 @@ public class CatalogoController {
     private final ObjetoServicio servicio;
     private final PanelServicio panel;
     private final ReporteServicio reportes;
+    private final pe.edu.uns.objetosperdidos.servicio.SolicitudServicio solicitudes;
     private final int diasAlerta;
 
     public CatalogoController(ObjetoServicio servicio, PanelServicio panel, ReporteServicio reportes,
+                              pe.edu.uns.objetosperdidos.servicio.SolicitudServicio solicitudes,
                               @Value("${app.custodia.dias-alerta:21}") int diasAlerta) {
         this.servicio = servicio;
         this.panel = panel;
         this.reportes = reportes;
         this.diasAlerta = diasAlerta;
+        this.solicitudes = solicitudes;
     }
 
     @GetMapping("/")
@@ -57,6 +60,8 @@ public class CatalogoController {
         model.addAttribute("totalCustodiaLarga", custodiaLarga.size());
         var mios = reportes.misReportes().stream().filter(r -> r.estaAbierto()).toList();
         model.addAttribute("misReportes", mios);
+        model.addAttribute("misAprobadas", esOperador() ? List.of() : solicitudes.mias().stream()
+                .filter(sol -> sol.getEstado() == pe.edu.uns.objetosperdidos.dominio.EstadoSolicitud.APROBADA).toList());
         model.addAttribute("coincidenciasMias", reportes.conteoCoincidencias(mios).values().stream().mapToInt(Integer::intValue).sum());
         return "panel";
     }
@@ -86,6 +91,13 @@ public class CatalogoController {
         ObjetoEncontrado actual = (ObjetoEncontrado) model.getAttribute("objeto");
         model.addAttribute("parecidos", servicio.catalogo(actual.getCategoria(), null).stream()
                 .filter(o -> !o.getCodigo().equals(codigo)).limit(4).toList());
+        model.addAttribute("diasDestino", servicio.getDiasDestino());
+        if (esOperador()) {
+            model.addAttribute("solicitudes", solicitudes.delObjeto(actual));
+            model.addAttribute("destinoForm", new pe.edu.uns.objetosperdidos.servicio.DestinoForm(null, null, java.time.LocalDate.now()));
+        } else {
+            model.addAttribute("miSolicitud", solicitudes.miSolicitudActiva(actual).orElse(null));
+        }
         return "objeto";
     }
 
@@ -120,5 +132,10 @@ public class CatalogoController {
     @GetMapping("/acceso-denegado")
     public String accesoDenegado() {
         return "acceso-denegado";
+    }
+
+    private static boolean esOperador() {
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_OPERADOR"));
     }
 }

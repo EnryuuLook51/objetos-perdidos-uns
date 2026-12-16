@@ -110,6 +110,21 @@
         </article>
     </section>
 
+    <article class="panel bloque" th:unless="${cuenta.rol.name() == 'OPERADOR'}">
+        <div class="panel-titulo"><h3>Tus solicitudes «¡Es mío!»</h3><a th:href="@{/solicitudes}">Ver todas</a></div>
+        <ul class="lista perfil-reportes" th:if="${!misSolicitudes.isEmpty()}">
+            <li th:each="s : ${misSolicitudes}">
+                <span class="cat-icono cat-chico" th:classappend="'cat-' + ${s.objeto.categoria}"><img th:src="@{${s.objeto.categoria.mini}}" alt="" width="64" height="64" loading="lazy"></span>
+                <span class="lista-texto">
+                    <a th:href="@{/solicitudes/{c}(c=${s.codigo})}" th:text="${s.objeto.descripcion}"></a>
+                    <small th:text="${s.codigo} + ' · ' + ${#temporals.format(s.creadoEn, 'dd MMM yyyy')}"></small>
+                </span>
+                <span th:replace="~{fragmentos :: estadoSolicitud(${s})}"></span>
+            </li>
+        </ul>
+        <p class="tenue" th:if="${misSolicitudes.isEmpty()}">Si ves tu objeto en el catálogo, abre su ficha y pulsa «¡Es mío!».</p>
+    </article>
+
     <!-- Actividad de la comunidad universitaria -->
     <article class="panel" th:unless="${cuenta.rol.name() == 'OPERADOR'}">
         <div class="panel-titulo"><h3>Tus reportes de pérdida</h3><a th:href="@{/reportes/nuevo}">Reportar pérdida</a></div>

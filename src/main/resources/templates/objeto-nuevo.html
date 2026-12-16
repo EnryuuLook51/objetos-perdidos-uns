@@ -12,7 +12,17 @@
         </div>
     </header>
     <div class="con-ayuda">
-    <form th:action="@{/atencion/objetos}" th:object="${form}" method="post" class="panel campos">
+    <form th:action="@{/atencion/objetos}" th:object="${form}" method="post" enctype="multipart/form-data" class="panel campos">
+        <div class="foto-campo">
+            <label class="foto-zona" for="foto">
+                <img class="foto-vista" alt="Vista previa de la foto" hidden>
+                <span class="foto-vacia"><svg th:replace="~{fragmentos :: icono('camara')}"></svg>
+                    <b>Agregar foto</b><small>JPG o PNG, hasta 5 MB. Opcional, pero ayuda mucho a que su dueño lo reconozca.</small></span>
+            </label>
+            <input type="file" id="foto" name="foto" accept="image/jpeg,image/png" class="sr-only" data-vista-previa>
+            <small class="err" th:if="${errorFoto}" th:text="${errorFoto}"></small>
+            <small class="tenue">Fotografía el objeto sobre un fondo liso. No muestres documentos con datos personales legibles.</small>
+        </div>
         <label>Descripción
             <input type="text" th:field="*{descripcion}" maxlength="150" placeholder="Ej. Mochila negra con llavero rojo">
             <small class="err" th:errors="*{descripcion}"></small>
@@ -33,6 +43,11 @@
         <label>Lugar del hallazgo
             <input type="text" th:field="*{lugarHallazgo}" maxlength="100" placeholder="Ej. Biblioteca central">
             <small class="err" th:errors="*{lugarHallazgo}"></small>
+        </label>
+        <label>Detalle reservado <span class="opcional">opcional · solo lo ve el personal</span>
+            <input type="text" th:field="*{detalleReservado}" maxlength="200" placeholder="Ej. Dentro tiene un recibo a nombre de «M. Rojas»; la tapa está rayada">
+            <small class="tenue">Sirve para verificar a quien diga «¡Es mío!»: no se muestra en el catálogo.</small>
+            <small class="err" th:errors="*{detalleReservado}"></small>
         </label>
         <div class="acciones">
             <a class="boton boton-secundario" th:href="@{/catalogo}">Cancelar</a>

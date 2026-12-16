@@ -16,6 +16,18 @@
         </div>
     </header>
     <div th:replace="~{fragmentos :: mensajes}"></div>
+    <a class="banner banner-ok" th:each="sol : ${misAprobadas}" th:href="@{/solicitudes/{c}(c=${sol.codigo})}">
+        <span class="banner-icono"><svg th:replace="~{fragmentos :: icono('check')}"></svg></span>
+        <span><b th:text="'¡Aprobaron tu solicitud! Recoge: ' + ${sol.objeto.descripcion}"></b>
+            <small th:text="${sol.respuesta}"></small></span>
+        <svg th:replace="~{fragmentos :: icono('flecha')}"></svg>
+    </a>
+    <a class="banner" sec:authorize="hasRole('OPERADOR')" th:if="${solicitudesPendientes != null and solicitudesPendientes > 0}" th:href="@{/atencion/solicitudes}">
+        <span class="banner-icono"><svg th:replace="~{fragmentos :: icono('mano')}"></svg></span>
+        <span><b th:text="${solicitudesPendientes == 1} ? '1 persona dice «¡Es mío!»' : ${solicitudesPendientes} + ' personas dicen «¡Es mío!»'"></b>
+            <small>Revisa sus señas y aprueba o rechaza cada solicitud.</small></span>
+        <svg th:replace="~{fragmentos :: icono('flecha')}"></svg>
+    </a>
     <a class="banner" th:if="${coincidenciasMias > 0}" th:href="@{/reportes}">
         <span class="banner-icono"><svg th:replace="~{fragmentos :: icono('chispa')}"></svg></span>
         <span><b th:text="${coincidenciasMias == 1} ? 'Hay 1 objeto que podría ser tuyo' : 'Hay ' + ${coincidenciasMias} + ' objetos que podrían ser tuyos'"></b>
@@ -51,7 +63,7 @@
         </div>
         <article class="panel grafico-panel">
             <div class="panel-titulo">
-                <div><h3>Hallados y devueltos por semana</h3><p class="sub chico">Últimas 8 semanas · pasa el cursor para ver cada semana</p></div>
+                <div><h3>Hallados y devueltos por semana</h3><p class="sub chico">Últimas 8 semanas · pasa el cursor o toca para ver cada semana</p></div>
                 <ul class="leyenda">
                     <li><i class="clave-linea s1"></i>Hallados</li>
                     <li><i class="clave-linea s2"></i>Devueltos</li>
@@ -83,11 +95,14 @@
                      th:attr="data-tip=${e.sinReclamar} + ' sin reclamar hace más de ' + ${diasAlerta} + ' días · ' + ${p} + '%'"><span th:if="${p >= 12}" th:text="${p} + '%'"></span></div>
                 <div th:with="p=${e.porcentajeDe(e.devueltos)}" th:if="${e.devueltos > 0}" class="segmento s3" th:style="'flex-grow:' + ${e.devueltos}" tabindex="0"
                      th:attr="data-tip=${e.devueltos} + ' devueltos a su dueño · ' + ${p} + '%'"><span th:if="${p >= 12}" th:text="${p} + '%'"></span></div>
+                <div th:with="p=${e.porcentajeDe(e.destinoFinal)}" th:if="${e.destinoFinal > 0}" class="segmento s-neutro" th:style="'flex-grow:' + ${e.destinoFinal}" tabindex="0"
+                     th:attr="data-tip=${e.destinoFinal} + ' donados o desechados tras el plazo de custodia · ' + ${p} + '%'"><span th:if="${p >= 12}" th:text="${p} + '%'"></span></div>
             </div>
             <ul class="leyenda leyenda-filas">
                 <li><i class="clave s1"></i><span>Disponibles</span><b th:text="${e.disponibles - e.sinReclamar}"></b></li>
                 <li><i class="clave s2"></i><span>Sin reclamar (+<span th:text="${diasAlerta}"></span> días)</span><b th:text="${e.sinReclamar}"></b></li>
                 <li><i class="clave s3"></i><span>Devueltos</span><b th:text="${e.devueltos}"></b></li>
+                <li th:if="${e.destinoFinal > 0}"><i class="clave s-neutro"></i><span>Donados o desechados</span><b th:text="${e.destinoFinal}"></b></li>
             </ul>
         </article>
         <article class="panel">

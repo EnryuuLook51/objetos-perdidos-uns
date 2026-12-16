@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Solicitud ' + ${solicitud.codigo})}"></head>
+<body class="app">
+<aside th:replace="~{fragmentos :: barra('solicitudes')}"></aside>
+<main class="contenido" th:with="o=${solicitud.objeto}, pendiente=${solicitud.estado.name() == 'PENDIENTE'}">
+    <header class="encabezado">
+        <div>
+            <p class="miga"><a sec:authorize="hasRole('OPERADOR')" th:href="@{/atencion/solicitudes}">Solicitudes</a><a sec:authorize="!hasRole('OPERADOR')" th:href="@{/solicitudes}">Mis solicitudes</a> / <span th:text="${solicitud.codigo}"></span></p>
+            <h1 th:text="${o.descripcion}">Objeto</h1>
+            <p class="sub"><span th:replace="~{fragmentos :: estadoSolicitud(${solicitud})}"></span>
+                <span th:text="'Solicitud ' + ${solicitud.codigo} + ' · ' + ${#temporals.format(solicitud.creadoEn, 'dd MMM yyyy, HH:mm')}"></span></p>
+        </div>
+        <a sec:authorize="hasRole('OPERADOR')" th:if="${solicitud.estado.name() == 'APROBADA' and o.estaDisponible()}" class="boton"
+           th:href="@{/atencion/objetos/{c}/devolucion(c=${o.codigo})}"><svg th:replace="~{fragmentos :: icono('devuelto')}"></svg> Registrar entrega</a>
+    </header>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <!-- Mensaje principal para quien hizo la solicitud -->
+    <div sec:authorize="!hasRole('OPERADOR')" class="estado-grande" th:classappend="'estado-' + ${#strings.toLowerCase(solicitud.estado.name())}">
+        <svg th:replace="~{fragmentos :: icono(${pendiente} ? 'reloj' : (${solicitud.estado.name() == 'RECHAZADA'} ? 'cerrar' : 'check'))}"></svg>
+        <div>
+            <b th:switch="${solicitud.estado.name()}">
+                <span th:case="'PENDIENTE'">Tu solicitud está en revisión</span>
+                <span th:case="'APROBADA'">¡Aprobada! Ya puedes recoger tu objeto</span>
+                <span th:case="'ENTREGADA'">Objeto entregado</span>
+                <span th:case="*">Solicitud rechazada</span>
+            </b>
+            <p th:text="${solicitud.respuesta != null} ? ${solicitud.respuesta} : 'El personal de atención comparará tus señas con el objeto. Te responderemos aquí.'"></p>
+        </div>
+    </div>
+
+    <div class="comparacion">
+        <article class="panel">
+            <div class="panel-titulo"><h3>El objeto</h3><a th:href="@{/objetos/{c}(c=${o.codigo})}">Ver ficha</a></div>
+            <div class="ficha-objeto">
+                <th:block th:replace="~{fragmentos :: imagen(${o}, 'solicitud-img solicitud-img-grande', 96)}"></th:block>
+                <dl class="datos datos-columna">
+                    <div><dt>Descripción pública</dt><dd th:text="${o.descripcion}"></dd></div>
+                    <div><dt>Hallado</dt><dd th:text="${o.lugarHallazgo} + ' · ' + ${#temporals.format(o.fechaHallazgo, 'dd MMM yyyy')}"></dd></div>
+                    <div class="dato-reservado" sec:authorize="hasRole('OPERADOR')">
+                        <dt><svg th:replace="~{fragmentos :: icono('candado')}"></svg> Detalle reservado (solo personal)</dt>
+                        <dd th:text="${o.detalleReservado != null} ? ${o.detalleReservado} : 'Sin detalle reservado: revisa el objeto físicamente.'"></dd></div>
+                </dl>
+            </div>
+        </article>
+        <article class="panel">
+            <div class="panel-titulo"><h3 th:text="${#authorization.expression('hasRole(''OPERADOR'')')} ? 'Lo que dice ' + ${solicitud.usuario} : 'Lo que escribiste'"></h3></div>
+            <blockquote class="senas" th:text="${solicitud.senas}"></blockquote>
+            <dl class="datos datos-columna">
+                <div th:if="${solicitud.contacto != null}"><dt>Contacto</dt><dd th:text="${solicitud.contacto}"></dd></div>
+                <div th:if="${solicitud.revisadoPor != null and !pendiente}"><dt>Revisado</dt>
+                    <dd th:text="${solicitud.revisadoPor} + ' · ' + ${#temporals.format(solicitud.revisadoEn, 'dd MMM yyyy, HH:mm')}"></dd></div>
+                <div sec:authorize="hasRole('OPERADOR')" th:if="${solicitud.respuesta != null}"><dt>Respuesta enviada</dt><dd th:text="${solicitud.respuesta}"></dd></div>
+            </dl>
+        </article>
+    </div>
+
+    <!-- Personal: aprobar o rechazar -->
+    <form sec:authorize="hasRole('OPERADOR')" th:if="${pendiente}" class="panel campos revision" method="post"
+          th:action="@{/atencion/solicitudes/{c}/aprobar(c=${solicitud.codigo})}" th:object="${revision}">
+        <div class="panel-titulo"><h3>Tu decisión</h3><span class="tenue chico">La persona verá este mensaje en su solicitud</span></div>
+        <label>Mensaje para la persona
+            <textarea th:field="*{respuesta}" rows="2" maxlength="300"
+                      placeholder="Al aprobar: «Acércate a la oficina con tu carné». Al rechazar, el motivo es obligatorio."></textarea>
+        </label>
+        <div class="acciones">
+            <button type="submit" class="boton boton-secundario" th:formaction="@{/atencion/solicitudes/{c}/rechazar(c=${solicitud.codigo})}">
+                <svg th:replace="~{fragmentos :: icono('cerrar')}"></svg> Rechazar</button>
+            <button type="submit" class="boton"><svg th:replace="~{fragmentos :: icono('escudo')}"></svg> Aprobar solicitud</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

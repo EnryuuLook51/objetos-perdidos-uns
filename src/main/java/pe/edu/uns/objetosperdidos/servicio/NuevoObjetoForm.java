@@ -27,6 +27,9 @@ public class NuevoObjetoForm {
     @Size(max = 100)
     private String lugarHallazgo;
 
+    @Size(max = 200, message = "Máximo 200 caracteres")
+    private String detalleReservado;
+
     public NuevoObjetoForm() {
     }
 
@@ -45,4 +48,6 @@ public class NuevoObjetoForm {
     public void setFechaHallazgo(LocalDate fechaHallazgo) { this.fechaHallazgo = fechaHallazgo; }
     public String getLugarHallazgo() { return lugarHallazgo; }
     public void setLugarHallazgo(String lugarHallazgo) { this.lugarHallazgo = lugarHallazgo; }
+    public String getDetalleReservado() { return detalleReservado; }
+    public void setDetalleReservado(String detalleReservado) { this.detalleReservado = detalleReservado; }
 }

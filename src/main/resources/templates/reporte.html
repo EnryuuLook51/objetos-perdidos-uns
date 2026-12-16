@@ -39,6 +39,8 @@
                             <span class="medidor-pista"><i th:style="'width:' + ${c.puntaje} + '%'"></i></span>
                             <small th:text="${c.nivel} + ' · ' + ${c.puntaje} + '%'"></small>
                         </span>
+                        <a sec:authorize="!hasRole('OPERADOR')" class="boton boton-acento boton-chico" th:href="@{/objetos/{o}/reclamar(o=${c.objeto.codigo})}"
+                           th:title="'Reclamar ' + ${c.objeto.codigo}">¡Es mío!</a>
                     </li>
                 </ul>
                 <div class="vacio vacio-chico" th:if="${coincidencias.isEmpty()}">

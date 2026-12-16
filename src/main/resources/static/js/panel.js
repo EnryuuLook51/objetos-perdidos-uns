@@ -30,9 +30,16 @@
         tip.style.left = Math.min(window.innerWidth - r.width - 8, Math.max(8, x - r.width / 2)) + 'px';
         tip.style.top = Math.max(8, y - r.height - 12) + 'px';
     };
+    // Se oculta al salir, al desplazarse, al tocar fuera o con Escape (nunca queda "pegado").
+    const ocultar = () => { tip.hidden = true; };
+    window.addEventListener('scroll', ocultar, { passive: true });
+    window.addEventListener('blur', ocultar);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') ocultar(); });
+    document.addEventListener('pointerdown', e => { if (!e.target.closest('[data-tip]')) ocultar(); });
     document.querySelectorAll('[data-tip]').forEach(n => {
         n.addEventListener('pointermove', e => mostrar(n, e.clientX, e.clientY));
-        n.addEventListener('pointerleave', () => { tip.hidden = true; });
+        n.addEventListener('pointerleave', ocultar);
+        n.addEventListener('pointercancel', ocultar);
         n.addEventListener('focus', () => { const r = n.getBoundingClientRect(); mostrar(n, r.left + r.width / 2, r.top); });
         n.addEventListener('blur', () => { tip.hidden = true; });
     });
@@ -137,6 +144,8 @@
             indice = mejor; marcar(mejor);
         });
         caja.addEventListener('pointerleave', () => marcar(null));
+        caja.addEventListener('pointercancel', () => marcar(null));
+        window.addEventListener('scroll', () => { if (document.activeElement !== caja) marcar(null); }, { passive: true });
         caja.addEventListener('focus', () => marcar(indice));
         caja.addEventListener('blur', () => marcar(null));
         caja.addEventListener('keydown', e => {

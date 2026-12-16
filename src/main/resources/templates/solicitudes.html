@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head(${todas} ? 'Solicitudes' : 'Mis solicitudes')}"></head>
+<body class="app">
+<aside th:replace="~{fragmentos :: barra('solicitudes')}"></aside>
+<main class="contenido">
+    <header class="encabezado">
+        <div>
+            <p class="miga" th:text="${todas} ? 'Atención / Solicitudes' : 'General / Mis solicitudes'"></p>
+            <h1 th:text="${todas} ? 'Solicitudes «¡Es mío!»' : 'Mis solicitudes'">Solicitudes</h1>
+            <p class="sub" th:text="${todas} ? 'Personas que reclaman un objeto del catálogo. Compara sus señas con el objeto antes de aprobar.' : 'Objetos que reclamaste como tuyos y la respuesta del personal de atención.'"></p>
+        </div>
+        <nav class="pestanas" th:if="${todas}" aria-label="Filtrar solicitudes">
+            <a th:href="@{/atencion/solicitudes}" th:classappend="${ver == 'pendientes'} ? 'activa'" th:attr="aria-current=${ver == 'pendientes'} ? 'page' : null">
+                Por revisar <span class="pestana-n" th:text="${pendientesTotal}">0</span></a>
+            <a th:href="@{/atencion/solicitudes(ver='todas')}" th:classappend="${ver == 'todas'} ? 'activa'" th:attr="aria-current=${ver == 'todas'} ? 'page' : null">Todas</a>
+        </nav>
+        <a th:unless="${todas}" class="boton boton-secundario" th:href="@{/catalogo}"><svg th:replace="~{fragmentos :: icono('buscar')}"></svg> Buscar en el catálogo</a>
+    </header>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <div class="lista-solicitudes" th:if="${!solicitudes.isEmpty()}">
+        <a class="solicitud-fila" th:each="s : ${solicitudes}" th:href="@{/solicitudes/{c}(c=${s.codigo})}">
+            <th:block th:replace="~{fragmentos :: imagen(${s.objeto}, 'solicitud-img', 56)}"></th:block>
+            <span class="solicitud-cuerpo">
+                <b th:text="${s.objeto.descripcion}"></b>
+                <small class="solicitud-senas" th:text="'«' + ${s.senas} + '»'"></small>
+                <small class="tenue" th:text="${s.codigo} + ' · ' + (${todas} ? ${s.usuario} + ' · ' : '') + ${#temporals.format(s.creadoEn, 'dd MMM, HH:mm')}"></small>
+            </span>
+            <span th:replace="~{fragmentos :: estadoSolicitud(${s})}"></span>
+            <svg th:replace="~{fragmentos :: icono('flecha')}"></svg>
+        </a>
+    </div>
+    <div class="vacio" th:if="${solicitudes.isEmpty()}">
+        <img class="vacio-img" th:src="@{/img/vacio-busqueda.png}" width="160" height="160" alt="">
+        <h3 th:text="${todas} ? (${ver == 'pendientes'} ? 'No hay solicitudes por revisar' : 'Aún no hay solicitudes') : 'Aún no reclamaste ningún objeto'"></h3>
+        <p th:text="${todas} ? 'Cuando alguien pulse «¡Es mío!» en un objeto del catálogo, aparecerá aquí.' : 'Si ves tu objeto en el catálogo, abre su ficha y pulsa «¡Es mío!».'"></p>
+        <a th:unless="${todas}" class="boton" th:href="@{/catalogo}">Ir al catálogo</a>
+    </div>
+</main>
+</body>
+</html>
+

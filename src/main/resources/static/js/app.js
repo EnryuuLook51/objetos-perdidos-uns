@@ -15,6 +15,35 @@ document.addEventListener('DOMContentLoaded', () => {
             const boton = form.querySelector('button[type="submit"]');
             if (boton) setTimeout(() => { boton.disabled = true; boton.classList.add('cargando'); }, 0);
         }));
+    // Campos de archivo que se envian solos al elegir (cambiar foto desde la ficha).
+    document.querySelectorAll('input[type="file"][data-auto-enviar]').forEach(inp =>
+        inp.addEventListener('change', () => { if (inp.files.length) inp.form.submit(); }));
+    // Vista previa de la foto antes de registrar el objeto.
+    document.querySelectorAll('input[type="file"][data-vista-previa]').forEach(inp => {
+        const zona = document.querySelector(`label[for="${inp.id}"]`);
+        const img = zona?.querySelector('.foto-vista');
+        inp.addEventListener('change', () => {
+            const archivo = inp.files[0];
+            if (!img) return;
+            if (!archivo) { img.hidden = true; zona.classList.remove('con-foto'); return; }
+            if (img.src) URL.revokeObjectURL(img.src);
+            img.src = URL.createObjectURL(archivo);
+            img.hidden = false;
+            zona.classList.add('con-foto');
+        });
+    });
+    // Contador de caracteres en los textos largos.
+    document.querySelectorAll('textarea[data-contador]').forEach(t => {
+        const salida = t.closest('label')?.querySelector('.contador-texto');
+        const min = Number(t.getAttribute('minlength') || 0), max = Number(t.getAttribute('maxlength') || 0);
+        const pintar = () => {
+            if (!salida) return;
+            const n = t.value.trim().length;
+            salida.textContent = n < min ? `Faltan ${min - n} caracteres` : `${n}/${max}`;
+            salida.classList.toggle('falta', n < min);
+        };
+        t.addEventListener('input', pintar); pintar();
+    });
     // Atajo: tecla "/" enfoca el buscador del catalogo.
     const buscador = document.querySelector('.contenido input[name="q"]') || document.getElementById('buscar-global');
     document.addEventListener('keydown', e => {

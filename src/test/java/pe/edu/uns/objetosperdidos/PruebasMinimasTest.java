@@ -44,10 +44,15 @@ class PruebasMinimasTest {
     @Autowired PanelServicio panel;
     @Autowired ReporteServicio reportes;
     @Autowired pe.edu.uns.objetosperdidos.repositorio.ReporteRepositorio reporteRepo;
+    @Autowired pe.edu.uns.objetosperdidos.repositorio.SolicitudRepositorio solicitudRepo;
+    @Autowired pe.edu.uns.objetosperdidos.repositorio.FotoRepositorio fotoRepo;
+    @Autowired SolicitudServicio solicitudes;
 
     @BeforeEach
     void limpiar() {
         reporteRepo.deleteAll();
+        solicitudRepo.deleteAll();
+        fotoRepo.deleteAll();
         devoluciones.deleteAll();
         objetos.deleteAll();
     }
@@ -364,6 +369,81 @@ class PruebasMinimasTest {
 
         mvc.perform(get("/perfil").with(user("operador1").roles("OPERADOR")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Objetos que registraste")));
+    }
+
+    @Test
+    @DisplayName("P16 «¡Es mío!»: el estudiante reclama con señas, solo él y el personal la ven, y al entregar queda Entregada")
+    void p16SolicitudEsMio() throws Exception {
+        comoOperador("operador1");
+        NuevoObjetoForm f = form("Calculadora Casio gris", Categoria.ELECTRONICO, "Aula 101");
+        f.setDetalleReservado("Nombre grabado en la tapa");
+        String codigo = servicio.registrarObjeto(f).getCodigo();
+
+        comoUsuario("estudiante");
+        SolicitudReclamo s = solicitudes.crear(codigo, new SolicitudForm("Tiene mi nombre grabado en la tapa trasera", null));
+        assertThat(s.getEstado()).isEqualTo(EstadoSolicitud.PENDIENTE);
+        assertThatThrownBy(() -> solicitudes.crear(codigo, new SolicitudForm("Otra vez la misma calculadora gris", null)))
+                .isInstanceOf(SolicitudInvalidaException.class);
+        assertThatThrownBy(() -> solicitudes.aprobar(s.getCodigo(), null)).isInstanceOf(AccessDeniedException.class);
+
+        comoUsuario("otro");
+        assertThatThrownBy(() -> solicitudes.ver(s.getCodigo())).isInstanceOf(AccessDeniedException.class);
+        mvc.perform(get("/solicitudes/" + s.getCodigo()).with(user("estudiante").roles("USUARIO")))
+                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("en revisión")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Nombre grabado en la tapa"))));
+
+        comoOperador("operador2");
+        assertThatThrownBy(() -> solicitudes.rechazar(s.getCodigo(), " ")).isInstanceOf(SolicitudInvalidaException.class);
+        solicitudes.aprobar(s.getCodigo(), null);
+        servicio.registrarDevolucion(codigo, new DevolucionForm("0202123456", LocalDate.now()));
+        assertThat(solicitudRepo.findByCodigo(s.getCodigo()).orElseThrow().getEstado()).isEqualTo(EstadoSolicitud.ENTREGADA);
+    }
+
+    @Test
+    @DisplayName("P17 El personal sube la foto del objeto (se guarda como JPEG) y un archivo que no es imagen se rechaza")
+    void p17FotoDelObjeto(@Autowired FotoServicio fotos) throws Exception {
+        comoOperador("operador1");
+        String codigo = servicio.registrarObjeto(form("Mochila azul", Categoria.ROPA, "Patio")).getCodigo();
+        var png = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(2400, 1600, java.awt.image.BufferedImage.TYPE_INT_ARGB), "png", png);
+        fotos.guardar(codigo, png.toByteArray());
+        assertThatThrownBy(() -> fotos.guardar(codigo, "<script>no soy imagen</script>".getBytes()))
+                .isInstanceOf(FotoInvalidaException.class);
+        SecurityContextHolder.clearContext();
+
+        byte[] jpeg = mvc.perform(get("/objetos/" + codigo + "/foto").with(user("estudiante").roles("USUARIO")))
+                .andExpect(status().isOk()).andExpect(content().contentType("image/jpeg"))
+                .andReturn().getResponse().getContentAsByteArray();
+        var leida = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(jpeg));
+        assertThat(Math.max(leida.getWidth(), leida.getHeight())).isEqualTo(1200);
+        assertThat(objetos.findByCodigo(codigo).orElseThrow().isTieneFoto()).isTrue();
+        mvc.perform(get("/objetos/" + codigo + "/foto")).andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    @DisplayName("P18 Solo tras 90 días sin reclamar se dona o desecha; sale del catálogo y cierra las solicitudes")
+    void p18DestinoFinal() {
+        comoOperador("operador1");
+        String reciente = servicio.registrarObjeto(form("Paraguas negro", Categoria.OTRO, "Patio")).getCodigo();
+        String antiguo = servicio.registrarObjeto(new NuevoObjetoForm("Chompa verde", Categoria.ROPA, LocalDate.now().minusDays(95), "Patio")).getCodigo();
+        comoUsuario("estudiante");
+        SolicitudReclamo s = solicitudes.crear(antiguo, new SolicitudForm("Tiene un hilo rojo cosido en la manga", null));
+
+        comoOperador("operador1");
+        DestinoForm donar = new DestinoForm(EstadoObjeto.DONADO, "Campaña de abrigo", LocalDate.now());
+        assertThatThrownBy(() -> servicio.asignarDestino(reciente, donar)).isInstanceOf(DestinoAnticipadoException.class);
+        servicio.asignarDestino(antiguo, donar);
+
+        assertThat(objetos.findByCodigo(antiguo).orElseThrow().getEstado()).isEqualTo(EstadoObjeto.DONADO);
+        assertThat(servicio.catalogo(null, null)).extracting(ObjetoEncontrado::getCodigo).doesNotContain(antiguo).contains(reciente);
+        assertThat(solicitudRepo.findByCodigo(s.getCodigo()).orElseThrow().getEstado()).isEqualTo(EstadoSolicitud.RECHAZADA);
+        assertThat(servicio.destinosFinales()).extracting(ObjetoEncontrado::getCodigo).containsExactly(antiguo);
+        assertThatThrownBy(() -> servicio.asignarDestino(antiguo, donar)).isInstanceOf(ObjetoNoDisponibleException.class);
+    }
+
+    private static void comoUsuario(String nombre) {
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                nombre, null, AuthorityUtils.createAuthorityList("ROLE_USUARIO")));
     }
 
     private static NuevoObjetoForm form(String descripcion, Categoria categoria, String lugar) {

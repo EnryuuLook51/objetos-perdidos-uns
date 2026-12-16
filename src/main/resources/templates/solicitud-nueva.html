@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('¡Es mío!')}"></head>
+<body class="app">
+<aside th:replace="~{fragmentos :: barra('catalogo')}"></aside>
+<main class="contenido">
+    <header class="encabezado">
+        <div>
+            <p class="miga"><a th:href="@{/catalogo}">Catálogo</a> / <a th:href="@{/objetos/{c}(c=${objeto.codigo})}" th:text="${objeto.codigo}"></a> / ¡Es mío!</p>
+            <h1>¡Es mío!</h1>
+            <p class="sub">Cuéntanos algo que solo el dueño sabría. El personal de atención lo comparará con el objeto.</p>
+        </div>
+    </header>
+    <div class="con-ayuda">
+        <div class="columna">
+            <div class="panel ficha-objeto">
+                <th:block th:replace="~{fragmentos :: imagen(${objeto}, 'solicitud-img', 64)}"></th:block>
+                <div>
+                    <h3 th:text="${objeto.descripcion}"></h3>
+                    <ul class="meta en-fila">
+                        <li><code th:text="${objeto.codigo}"></code></li>
+                        <li><svg th:replace="~{fragmentos :: icono('lugar')}"></svg><span th:text="${objeto.lugarHallazgo}"></span></li>
+                        <li><svg th:replace="~{fragmentos :: icono('fecha')}"></svg><span th:text="${#temporals.format(objeto.fechaHallazgo, 'dd MMM yyyy')}"></span></li>
+                    </ul>
+                </div>
+            </div>
+            <form th:action="@{/objetos/{c}/reclamar(c=${objeto.codigo})}" th:object="${form}" method="post" class="panel campos">
+                <label>Señas que solo tú conoces
+                    <textarea th:field="*{senas}" rows="4" maxlength="500" minlength="15" required data-contador
+                              placeholder="Ej. Tiene un sticker de Pikachu en la tapa y dentro hay un recibo de la librería a mi nombre."></textarea>
+                    <small class="ayuda-campo"><span>No repitas la descripción del catálogo: menciona contenido, marcas, rayones o lo que tenía dentro.</span>
+                        <span class="contador-texto" aria-live="polite"></span></small>
+                    <small class="err" th:errors="*{senas}"></small>
+                </label>
+                <label>Contacto (opcional)
+                    <input type="text" th:field="*{contacto}" maxlength="100" placeholder="Correo o celular para avisarte">
+                    <small class="err" th:errors="*{contacto}"></small>
+                </label>
+                <div class="acciones">
+                    <a class="boton boton-secundario" th:href="@{/objetos/{c}(c=${objeto.codigo})}">Cancelar</a>
+                    <button type="submit" class="boton boton-acento"><svg th:replace="~{fragmentos :: icono('mano')}"></svg> Enviar solicitud</button>
+                </div>
+            </form>
+        </div>
+        <aside class="panel panel-info ayuda">
+            <h3>¿Qué pasa después?</h3>
+            <ol class="pasos">
+                <li>El personal compara tus señas con el objeto y su detalle reservado.</li>
+                <li>Verás la respuesta en <b>Mis solicitudes</b>.</li>
+                <li>Si la aprueban, recógelo en la oficina con tu carné universitario.</li>
+            </ol>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

@@ -31,9 +31,12 @@ public class PerfilController {
     private final ObjetoRepositorio objetos;
     private final DevolucionRepositorio devoluciones;
     private final ReporteServicio reportes;
+    private final pe.edu.uns.objetosperdidos.servicio.SolicitudServicio solicitudes;
 
     public PerfilController(UsuarioServicio usuarios, ObjetoRepositorio objetos,
-                            DevolucionRepositorio devoluciones, ReporteServicio reportes) {
+                            DevolucionRepositorio devoluciones, ReporteServicio reportes,
+                            pe.edu.uns.objetosperdidos.servicio.SolicitudServicio solicitudes) {
+        this.solicitudes = solicitudes;
         this.usuarios = usuarios;
         this.objetos = objetos;
         this.devoluciones = devoluciones;
@@ -93,6 +96,7 @@ public class PerfilController {
         } else {
             List<ReportePerdida> mios = reportes.misReportes();
             model.addAttribute("misReportes", mios);
+            model.addAttribute("misSolicitudes", solicitudes.mias());
             model.addAttribute("reportesBuscando", mios.stream().filter(r -> r.getEstado() == EstadoReporte.ABIERTO).count());
             model.addAttribute("reportesRecuperados", mios.stream().filter(r -> r.getEstado() == EstadoReporte.RESUELTO).count());
         }

@@ -37,6 +37,26 @@
         <h3>Aún no hay devoluciones</h3>
         <p>Cuando registres una devolución aparecerá aquí.</p>
     </div>
+
+    <section class="seccion-destinos" th:if="${!destinos.isEmpty()}">
+        <div class="panel-titulo"><h2>Destino final de lo no reclamado</h2>
+            <span class="contador"><b th:text="${destinos.size()}">0</b> objetos donados o desechados</span></div>
+        <div class="tabla-envoltura">
+            <table>
+                <thead><tr><th>Objeto</th><th>Destino</th><th>Nota</th><th>Fecha</th><th>Días en custodia</th><th>Operador</th></tr></thead>
+                <tbody>
+                <tr th:each="o : ${destinos}">
+                    <td><a th:href="@{/objetos/{c}(c=${o.codigo})}" th:text="${o.descripcion}"></a><br><code th:text="${o.codigo}"></code></td>
+                    <td><span class="etiqueta etiqueta-gris"><svg th:replace="~{fragmentos :: icono(${o.estado.name() == 'DONADO'} ? 'regalo' : 'basura')}"></svg><span th:text="${o.estado.etiqueta}"></span></span></td>
+                    <td class="tenue" th:text="${o.destinoNota}"></td>
+                    <td th:text="${#temporals.format(o.destinoFecha, 'dd MMM yyyy')}"></td>
+                    <td class="numero" th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(o.fechaHallazgo, o.destinoFecha)}"></td>
+                    <td th:text="${o.destinoPor}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </main>
 </body>
 </html>

@@ -12,6 +12,7 @@ import java.time.format.DateTimeFormatter;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pe.edu.uns.objetosperdidos.dominio.Categoria;
 import pe.edu.uns.objetosperdidos.dominio.ObjetoEncontrado;
@@ -25,9 +26,13 @@ import java.time.LocalDate;
 public class AtencionController {
 
     private final ObjetoServicio servicio;
+    private final FotoServicio fotos;
+    private final SolicitudServicio solicitudes;
 
-    public AtencionController(ObjetoServicio servicio) {
+    public AtencionController(ObjetoServicio servicio, FotoServicio fotos, SolicitudServicio solicitudes) {
         this.servicio = servicio;
+        this.fotos = fotos;
+        this.solicitudes = solicitudes;
     }
 
     @GetMapping("/objetos/nuevo")
@@ -41,20 +46,71 @@ public class AtencionController {
 
     @PostMapping("/objetos")
     public String registrar(@Valid @ModelAttribute("form") NuevoObjetoForm form, BindingResult errores,
+                            @RequestParam(value = "foto", required = false) MultipartFile foto,
                             Model model, RedirectAttributes redirect) {
-        if (errores.hasErrors()) {
+        // La foto se valida antes de registrar, para no dejar un objeto a medias si no es una imagen valida.
+        byte[] jpeg = null;
+        if (foto != null && !foto.isEmpty()) {
+            try {
+                jpeg = FotoServicio.normalizar(foto.getBytes());
+            } catch (FotoInvalidaException | java.io.IOException e) {
+                model.addAttribute("errorFoto", e instanceof FotoInvalidaException ? e.getMessage() : "No se pudo leer la foto.");
+            }
+        }
+        if (errores.hasErrors() || model.containsAttribute("errorFoto")) {
             model.addAttribute("categorias", Categoria.values());
             return "objeto-nuevo";
         }
         ObjetoEncontrado objeto = servicio.registrarObjeto(form);
-        redirect.addFlashAttribute("mensaje", "Objeto registrado con código " + objeto.getCodigo() + " y estado Disponible.");
-        return "redirect:/catalogo";
+        if (jpeg != null) {
+            fotos.guardarJpeg(objeto.getCodigo(), jpeg);
+        }
+        redirect.addFlashAttribute("mensaje", "Objeto registrado con código " + objeto.getCodigo() + " y estado Disponible."
+                + (jpeg != null ? " La foto quedó guardada." : ""));
+        return "redirect:/objetos/" + objeto.getCodigo();
+    }
+
+    /** Agrega o reemplaza la foto de un objeto desde su ficha. */
+    @PostMapping("/objetos/{codigo}/foto")
+    public String cambiarFoto(@PathVariable String codigo, @RequestParam("foto") MultipartFile foto,
+                              RedirectAttributes redirect) {
+        if (foto == null || foto.isEmpty()) {
+            redirect.addFlashAttribute("error", "Elige una foto JPG o PNG.");
+        } else {
+            try {
+                fotos.guardar(codigo, foto);
+                redirect.addFlashAttribute("mensaje", "Foto actualizada.");
+            } catch (FotoInvalidaException e) {
+                redirect.addFlashAttribute("error", e.getMessage());
+            }
+        }
+        return "redirect:/objetos/" + codigo;
+    }
+
+    /** Donacion o desecho de un objeto no reclamado tras el plazo de custodia. */
+    @PostMapping("/objetos/{codigo}/destino")
+    public String destino(@PathVariable String codigo, @Valid @ModelAttribute("destinoForm") DestinoForm form,
+                          BindingResult errores, RedirectAttributes redirect) {
+        if (errores.hasErrors()) {
+            redirect.addFlashAttribute("error", errores.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/objetos/" + codigo + "#destino";
+        }
+        try {
+            servicio.asignarDestino(codigo, form);
+            redirect.addFlashAttribute("mensaje", "El objeto " + codigo + " quedó como " + form.getDestino().getEtiqueta().toLowerCase()
+                    + " y salió del catálogo.");
+        } catch (DestinoAnticipadoException | ObjetoNoDisponibleException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/objetos/" + codigo;
     }
 
     @GetMapping("/objetos/{codigo}/devolucion")
     public String formularioDevolucion(@PathVariable String codigo, Model model) {
-        model.addAttribute("objeto", servicio.buscarPorCodigo(codigo));
+        ObjetoEncontrado objeto = servicio.buscarPorCodigo(codigo);
+        model.addAttribute("objeto", objeto);
         model.addAttribute("form", new DevolucionForm(null, LocalDate.now()));
+        model.addAttribute("solicitudes", solicitudes.delObjeto(objeto));
         return "devolucion";
     }
 
@@ -63,7 +119,9 @@ public class AtencionController {
                                       @Valid @ModelAttribute("form") DevolucionForm form, BindingResult errores,
                                       Model model, RedirectAttributes redirect) {
         if (errores.hasErrors()) {
-            model.addAttribute("objeto", servicio.buscarPorCodigo(codigo));
+            ObjetoEncontrado objeto = servicio.buscarPorCodigo(codigo);
+            model.addAttribute("objeto", objeto);
+            model.addAttribute("solicitudes", solicitudes.delObjeto(objeto));
             return "devolucion";
         }
         try {
@@ -78,6 +136,7 @@ public class AtencionController {
     @GetMapping("/historial")
     public String historial(Model model) {
         model.addAttribute("devoluciones", servicio.historial());
+        model.addAttribute("destinos", servicio.destinosFinales());
         return "historial";
     }
 

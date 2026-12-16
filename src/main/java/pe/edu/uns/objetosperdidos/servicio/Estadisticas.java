@@ -12,6 +12,7 @@ public record Estadisticas(
         long total,
         long disponibles,
         long devueltos,
+        long destinoFinal,
         long sinReclamar,
         int tasaDevolucion,
         Double diasPromedioDevolucion,
