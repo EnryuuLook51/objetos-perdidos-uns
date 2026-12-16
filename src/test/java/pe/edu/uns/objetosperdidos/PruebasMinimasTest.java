@@ -441,6 +441,17 @@ class PruebasMinimasTest {
         assertThatThrownBy(() -> servicio.asignarDestino(antiguo, donar)).isInstanceOf(ObjetoNoDisponibleException.class);
     }
 
+    @Test
+    @DisplayName("P19 App instalable: el manifest, el service worker y la página sin conexión cargan sin iniciar sesión")
+    void p19AppInstalable() throws Exception {
+        mvc.perform(get("/manifest.json")).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("\"display\": \"standalone\"")));
+        mvc.perform(get("/sw.js")).andExpect(status().isOk());
+        mvc.perform(get("/offline.html")).andExpect(status().isOk());
+        mvc.perform(get("/icons/icono-512.png")).andExpect(status().isOk());
+        mvc.perform(get("/login")).andExpect(content().string(org.hamcrest.Matchers.containsString("rel=\"manifest\"")));
+    }
+
     private static void comoUsuario(String nombre) {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 nombre, null, AuthorityUtils.createAuthorityList("ROLE_USUARIO")));

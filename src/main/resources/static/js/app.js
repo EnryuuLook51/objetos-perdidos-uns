@@ -50,3 +50,26 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === '/' && buscador && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); buscador.focus(); }
     });
 });
+
+// App instalable (PWA): registra el service worker y ofrece "Instalar la app" cuando el navegador lo permite.
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+let pedidoInstalar = null;
+window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    pedidoInstalar = e;
+    document.querySelectorAll('[data-instalar]').forEach(b => { b.hidden = false; });
+});
+window.addEventListener('appinstalled', () => {
+    pedidoInstalar = null;
+    document.querySelectorAll('[data-instalar]').forEach(b => { b.hidden = true; });
+});
+document.addEventListener('click', async e => {
+    const boton = e.target.closest('[data-instalar]');
+    if (!boton || !pedidoInstalar) return;
+    pedidoInstalar.prompt();
+    await pedidoInstalar.userChoice;
+    pedidoInstalar = null;
+    boton.hidden = true;
+});
